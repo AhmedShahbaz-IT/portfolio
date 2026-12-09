@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahmed Shahbaz — AI/ML & Software Engineer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            stoneBg: '#F6F5F1',
+            stoneCard: '#ECEAE4',
+            stoneBorder: '#DCD9D0',
+            obsidianBg: '#0D0D0C',
+            obsidianCard: '#161614',
+            obsidianBorder: '#272724',
+            ink: '#111110',
+            terracotta: '#D94E28',
+            forest: '#1B7F5A'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #F6F5F1;
+      --bg-secondary: #ECEAE4;
+      --text-primary: #111110;
+      --text-muted: #5A5852;
+      --border-hairline: #DCD9D0;
+      --accent: #D94E28;
+      --status: #1B7F5A;
+    }
+
+    html.dark {
+      --bg-primary: #0D0D0C;
+      --bg-secondary: #161614;
+      --text-primary: #F2F0EA;
+      --text-muted: #9A9890;
+      --border-hairline: #272724;
+      --accent: #E85D35;
+      --status: #28A777;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, background-color 0.45s ease;
+    }
+
+    .surface-card:hover {
+      border-color: var(--accent);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hairline-t {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .hairline-all {
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Staggered Reveal Animations */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Masked Line Reveal */
+    .hero-line-wrap {
+      overflow: hidden;
+      display: block;
+    }
+
+    .hero-line {
+      display: block;
+      transform: translateY(105%);
+      animation: lineRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes lineRise {
+      to { transform: translateY(0); }
+    }
+
+    /* Custom Magnetic Cursor Pill (Desktop only) */
+    #cursor-follower {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.28s ease,
+                  opacity 0.2s ease;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #cursor-follower { display: none !important; }
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border-hairline);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: -6px;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Subtle Paper Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Prescription Bounding Box Pulse */
+    @keyframes boxFadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .yolo-box {
+      animation: boxFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Commercial Site Screenshot Styling */
+    .site-screenshot {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .drawer-screenshot {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 8px;
+      display: block;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#D94E28] selection:text-white">
+
+  <!-- Subtle Tactile Paper Grain -->
+  <div class="grain-overlay"></div>
+
+  <!-- Interactive Ambient Kinetic Canvas -->
+  <canvas id="kinetic-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+
+  <!-- Custom Magnetic Cursor Follower -->
+  <div id="cursor-follower" class="w-3 h-3 rounded-full bg-[#D94E28] flex items-center justify-center text-[10px] font-mono font-semibold tracking-widest text-white opacity-0">
+    <span id="cursor-label" class="hidden"></span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#F6F5F1]/85 dark:bg-[#0D0D0C]/85 hairline-b transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group" data-cursor="TOP">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#D94E28] group-hover:scale-125 transition-transform"></span>
+        <span class="font-mono text-sm font-semibold tracking-tight">AHMED SHAHBAZ</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890]">
+        <a href="#work" class="hover:text-[#D94E28] transition-colors">Selected Work</a>
+        <a href="#simulator" class="hover:text-[#D94E28] transition-colors">Live VLM Demo</a>
+        <a href="#capabilities" class="hover:text-[#D94E28] transition-colors">Architecture & Stack</a>
+        <a href="#contact" class="hover:text-[#D94E28] transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Command Palette Trigger -->
+        <button id="cmd-trigger" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg hairline-all text-xs font-mono text-[#5A5852] dark:text-[#9A9890] hover:border-[#D94E28] transition-colors" data-cursor="CMD">
+          <span>Quick Menu</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-black/5 dark:bg-white/10">⌘K</kbd>
+        </button>
+
+        <!-- Theme Switcher -->
+        <button id="theme-toggle" aria-label="Toggle color theme" class="p-2 rounded-lg hairline-all hover:border-[#D94E28] transition-colors" data-cursor="THEME">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-[#111110]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- Editorial Hero Section -->
+    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full hairline-all bg-[#ECEAE4]/60 dark:bg-[#161614]/80">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1B7F5A] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#1B7F5A]"></span>
+          </span>
+          <span class="font-mono text-xs tracking-wide text-[#1B7F5A] dark:text-[#28A777] font-medium">
+            AVAILABLE FOR AI/ML & SOFTWARE ROLES
+          </span>
+        </div>
+
+        <div class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] flex items-center gap-4">
+          <span>SIALKOT, PK • GLOBAL / GCC / REMOTE</span>
+          <span class="hidden sm:inline">|</span>
+          <span class="hidden sm:inline">BS-IT (UMT • 3.45 CGPA)</span>
+        </div>
+      </div>
+
+      <h1 class="font-serif text-5xl sm:text-7xl lg:text-[84px] leading-[1.02] tracking-tight max-w-5xl">
+        <span class="hero-line-wrap">
+          <span class="hero-line" style="animation-delay: 0.05s;">Engineering <em class="italic text-[#D94E28]">vision-language</em></span>
+        </span>
+        <span class="hero-line-wrap">
+          <span class="hero-line" style="animation-delay: 0.16s;">systems & resilient</span>
+        </span>
+        <span class="hero-line-wrap">
+          <span class="hero-line" style="animation-delay: 0.27s;">software architecture.</span>
+        </span>
+      </h1>
+
+      <div class="mt-10 sm:mt-14 grid md:grid-cols-12 gap-8 items-end">
+        <p class="md:col-span-7 text-base sm:text-lg text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+          I'm <strong class="font-semibold text-[#111110] dark:text-[#F2F0EA]">Ahmed Shahbaz</strong>, an AI/ML &amp; Software Engineer specializing in <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">Computer Vision &amp; Vision-Language pipelines</span>, <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">SAP ERP (S/4HANA Finance) &amp; SAP BTP Administration</span>, and production full-stack commercial web platforms.
+        </p>
+
+        <div class="md:col-span-5 flex flex-wrap md:justify-end gap-3">
+          <a href="#simulator" class="magnetic-btn px-5 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-[#D94E28] dark:hover:bg-[#D94E28] dark:hover:text-white transition-colors" data-cursor="TRY DEMO">
+            Test Medilingo Live ↓
+          </a>
+          <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28] transition-colors" data-cursor="COPY">
+            Copy Email
+          </button>
+          <a href="tel:+923362564463" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28] transition-colors" data-cursor="CALL">
+            0336-2564463
+          </a>
+        </div>
+      </div>
+
+      <!-- Editorial Key Metrics Bar -->
+      <div class="mt-16 pt-8 hairline-t grid grid-cols-2 sm:grid-cols-4 gap-6">
+        <div>
+          <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">YOLOv8-s Val mAP@50</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1">0.895</p>
+        </div>
+        <div>
+          <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Canonical Clinical Fields</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1">14 Classes</p>
+        </div>
+        <div>
+          <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Pharma Dataset Scale</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1">78 Medicines</p>
+        </div>
+        <div>
+          <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Literature Synthesis</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1">27 Studies</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Interactive Demo: Medilingo Live Pipeline Simulator -->
+    <section id="simulator" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 hairline-t">
+      <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-[#D94E28]">01 / Interactive Architecture Lab</span>
+          <h2 class="font-serif text-4xl sm:text-5xl mt-2">Medilingo Pipeline Simulator</h2>
+        </div>
+        <p class="text-sm text-[#5A5852] dark:text-[#9A9890] max-w-md">
+          Inspect how raw bilingual (English + Urdu) handwritten prescriptions are localized by <span class="font-mono text-xs text-[#111110] dark:text-white">YOLOv8-s</span> and transcribed into structured JSON via <span class="font-mono text-xs text-[#111110] dark:text-white">Qwen2.5-VL-3B</span>.
+        </p>
+      </div>
+
+      <div class="reveal-up surface-card rounded-2xl overflow-hidden shadow-sm">
+        <!-- Simulator Top Control Bar -->
+        <div class="px-5 py-4 hairline-b flex flex-wrap items-center justify-between gap-4 bg-[#F6F5F1]/60 dark:bg-[#0D0D0C]/60">
+          <!-- Stage Switcher Tabs -->
+          <div class="inline-flex p-1 rounded-xl hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C]" role="tablist">
+            <button onclick="setSimStage('raw')" id="tab-raw" class="sim-tab px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all">
+              1. Raw Scan
+            </button>
+            <button onclick="setSimStage('yolo')" id="tab-yolo" class="sim-tab px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all bg-[#111110] text-white dark:bg-[#F2F0EA] dark:text-[#0D0D0C]">
+              2. YOLOv8-s Detection
+            </button>
+            <button onclick="setSimStage('vlm')" id="tab-vlm" class="sim-tab px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all">
+              3. Qwen2.5-VL JSON
+            </button>
+          </div>
+
+          <!-- Interactive Confidence Threshold Slider -->
+          <div class="flex items-center gap-3">
+            <label for="conf-slider" class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">
+              CONF THRESHOLD: <span id="conf-value" class="text-[#D94E28] font-semibold">0.65</span>
+            </label>
+            <input id="conf-slider" type="range" min="0.40" max="0.95" step="0.05" value="0.65" class="w-28 sm:w-36" />
+          </div>
+        </div>
+
+        <!-- Simulator Split Workspace -->
+        <div class="grid lg:grid-cols-12">
+          <!-- Left: Simulated Prescription Sheet & Interactive Bounding Boxes -->
+          <div class="lg:col-span-7 p-6 sm:p-8 hairline-b lg:border-b-0 lg:border-r border-[#DCD9D0] dark:border-[#272724] flex flex-col justify-between bg-[#FAF9F5] dark:bg-[#121210]">
+            <div class="flex items-center justify-between text-[11px] font-mono text-[#5A5852] dark:text-[#9A9890] mb-4">
+              <span>SAMPLE_RX_042.JPG (1280×960)</span>
+              <span id="detected-count-badge" class="px-2 py-0.5 rounded bg-[#1B7F5A]/15 text-[#1B7F5A] dark:text-[#28A777]">6 FIELDS DETECTED</span>
+            </div>
+
+            <!-- Synthetic Realistic Clinical Prescription Canvas -->
+            <div id="rx-sheet" class="relative w-full rounded-xl hairline-all bg-white dark:bg-[#1A1A18] p-5 sm:p-6 shadow-inner select-none overflow-hidden">
+              <!-- Clinic Letterhead -->
+              <div class="flex justify-between items-start pb-3 mb-4 border-b border-dashed border-neutral-300 dark:border-neutral-700">
+                <div>
+                  <p class="font-serif text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-100">AL-SHIFA MEDICAL CLINIC</p>
+                  <p class="font-mono text-[10px] text-neutral-500">Outpatient General Medicine • Reg #44819</p>
+                </div>
+                <span class="font-serif italic text-2xl text-neutral-400">℞</span>
+              </div>
+
+              <!-- Patient Metadata Row -->
+              <div class="grid grid-cols-3 gap-2 text-xs mb-4">
+                <div class="relative p-1.5 rounded" data-field="name" data-conf="0.94">
+                  <span class="text-[10px] font-mono text-neutral-400 block">Patient</span>
+                  <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">Tariq Mahmood</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-[#D94E28] text-white font-mono text-[9px] rounded">name 0.94</span>
+                </div>
+                <div class="relative p-1.5 rounded" data-field="age" data-conf="0.89">
+                  <span class="text-[10px] font-mono text-neutral-400 block">Age / Sex</span>
+                  <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">46 Y / M</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-[#D94E28] text-white font-mono text-[9px] rounded">age 0.89</span>
+                </div>
+                <div class="relative p-1.5 rounded" data-field="bp" data-conf="0.72">
+                  <span class="text-[10px] font-mono text-neutral-400 block">Vitals (BP)</span>
+                  <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">135/85 mmHg</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-amber-600 text-white font-mono text-[9px] rounded">bp 0.72</span>
+                </div>
+              </div>
+
+              <!-- Medication Block 1 -->
+              <div class="space-y-3 pt-2 border-t border-neutral-200 dark:border-neutral-800">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="relative px-2 py-1 rounded" data-field="medicine_type" data-conf="0.91">
+                    <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">Tab.</span>
+                    <span class="bbox-tag hidden absolute -top-2.5 left-0 px-1 bg-[#1B7F5A] text-white font-mono text-[9px] rounded">type 0.91</span>
+                  </div>
+                  <div class="relative px-2 py-1 rounded" data-field="medicine_name" data-conf="0.96">
+                    <span class="font-serif italic text-lg font-semibold text-neutral-900 dark:text-white">Augmentin</span>
+                    <span class="bbox-tag hidden absolute -top-2.5 left-0 px-1 bg-[#D94E28] text-white font-mono text-[9px] rounded">med_name 0.96</span>
+                  </div>
+                  <div class="relative px-2 py-1 rounded" data-field="medicine_power" data-conf="0.88">
+                    <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">625 mg</span>
+                    <span class="bbox-tag hidden absolute -top-2.5 left-0 px-1 bg-sky-600 text-white font-mono text-[9px] rounded">power 0.88</span>
+                  </div>
+                </div>
+
+                <!-- Bilingual Urdu + English Dose Line -->
+                <div class="relative px-2.5 py-1.5 rounded flex items-center justify-between bg-neutral-50 dark:bg-neutral-900/60" data-field="medicine_dose" data-conf="0.83">
+                  <span class="font-mono text-xs text-neutral-600 dark:text-neutral-300">1 + 0 + 1 × 5 Days</span>
+                  <span class="text-base text-neutral-800 dark:text-neutral-200 font-medium" dir="rtl">صبح و شام کھانے کے بعد</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 right-2 px-1.5 bg-purple-600 text-white font-mono text-[9px] rounded">dose (eng+urd) 0.83</span>
+                </div>
+
+                <!-- Medication Block 2 (Lower Confidence Field to demonstrate slider) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div class="relative px-2 py-1 rounded" data-field="medicine_name_2" data-conf="0.58">
+                    <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">Cap. Risek 40mg</span>
+                    <span class="bbox-tag hidden absolute -top-2.5 left-0 px-1 bg-amber-600 text-white font-mono text-[9px] rounded">med_name 0.58</span>
+                  </div>
+                  <div class="relative px-2 py-1 rounded" data-field="medicine_dose_2" data-conf="0.52">
+                    <span class="text-sm text-neutral-700 dark:text-neutral-300" dir="rtl">ناشتے سے پہلے</span>
+                    <span class="bbox-tag hidden absolute -top-2.5 right-0 px-1 bg-amber-600 text-white font-mono text-[9px] rounded">dose 0.52</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between text-xs text-[#5A5852] dark:text-[#9A9890]">
+              <span>Tip: Lower threshold below <code class="font-mono text-[#D94E28]">0.55</code> to reveal low-confidence cursive crops.</span>
+              <a href="https://github.com/AhmedShahbaz-IT/medilingo-prescription-ocr" target="_blank" rel="noopener noreferrer" class="font-mono text-[#D94E28] hover:underline">View Repo ↗</a>
+            </div>
+          </div>
+
+          <!-- Right: Live Structured Output Inspector -->
+          <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-[#ECEAE4]/50 dark:bg-[#161614]">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span id="inspector-title" class="font-mono text-xs uppercase tracking-wider text-[#D94E28]">
+                  STAGE 2 • BOUNDING BOX TELEMETRY
+                </span>
+                <span class="font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">FP16 • T4 GPU</span>
+              </div>
+
+              <pre id="sim-output" class="p-4 rounded-xl bg-[#111110] text-[#E6E4DD] font-mono text-xs leading-relaxed overflow-x-auto max-h-[310px] border border-[#272724]"></pre>
+            </div>
+
+            <div class="mt-5 pt-4 hairline-t flex items-center justify-between text-xs font-mono text-[#5A5852] dark:text-[#9A9890]">
+              <span>36 Raw Labels → 14 Canonical</span>
+              <span class="text-[#1B7F5A] dark:text-[#28A777]">● Verified Pipeline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Work & Engineering Case Studies -->
+    <section id="work" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 hairline-t">
+      <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-[#D94E28]">02 / Selected Engineering &amp; Commercial Work</span>
+          <h2 class="font-serif text-4xl sm:text-5xl mt-2">AI Systems, Commercial Web &amp; Research</h2>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-2" id="project-filters">
+          <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-full font-mono text-xs bg-[#111110] text-white dark:bg-[#F2F0EA] dark:text-[#0D0D0C] transition-all">
+            All Work (05)
+          </button>
+          <button data-filter="ai" class="filter-btn px-3.5 py-1.5 rounded-full font-mono text-xs hairline-all hover:border-[#D94E28] transition-all">
+            Computer Vision &amp; AI
+          </button>
+          <button data-filter="commercial" class="filter-btn px-3.5 py-1.5 rounded-full font-mono text-xs hairline-all hover:border-[#D94E28] transition-all">
+            Commercial Web
+          </button>
+          <button data-filter="research" class="filter-btn px-3.5 py-1.5 rounded-full font-mono text-xs hairline-all hover:border-[#D94E28] transition-all">
+            Research
+          </button>
+        </div>
+      </div>
+
+      <!-- Bento Grid of Case Studies -->
+      <div class="grid md:grid-cols-2 gap-6" id="projects-grid">
+
+        <!-- =====================================================================
+             PROJECT 01: MEDILINGO (FLAGSHIP FYP)
+             ===================================================================== -->
+        <article data-category="ai" onclick="openCaseStudy('medilingo')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="INSPECT">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#D94E28]/10 text-[#D94E28] font-medium">
+                FLAGSHIP FYP • DOCUMENT AI
+              </span>
+              <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">2025 – 2026</span>
+            </div>
+
+            <h3 class="font-serif text-3xl sm:text-4xl group-hover:text-[#D94E28] transition-colors">
+              Medilingo — Bilingual Prescription Digitization
+            </h3>
+
+            <p class="mt-3 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+              Two-stage detection and Vision-Language OCR pipeline resolving noisy handwritten English drug names and Urdu dosage instructions into structured clinical JSON across 14 canonical fields.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-5 hairline-t flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+              <span>YOLOv8-s</span> • <span>Qwen2.5-VL</span> • <span>FastAPI</span> • <span>Streamlit</span>
+            </div>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Case Study →</span>
+          </div>
+        </article>
+
+        <!-- =====================================================================
+             PROJECT 02: HANDWRITTEN MEDICINE CLASSIFICATION ENGINE
+             ===================================================================== -->
+        <article data-category="ai" onclick="openCaseStudy('pharma')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="INSPECT">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#1B7F5A]/10 text-[#1B7F5A] dark:text-[#28A777] font-medium">
+                DEEP LEARNING • 78 CLASSES
+              </span>
+              <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">2025</span>
+            </div>
+
+            <h3 class="font-serif text-3xl sm:text-4xl group-hover:text-[#D94E28] transition-colors">
+              Handwritten Medicine Classification Engine
+            </h3>
+
+            <p class="mt-3 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+              ResNet-18 transfer learning pipeline trained on 4,680 pharmaceutical handwriting crops spanning 78 distinct medication brand classes with real-time Gradio inference UI.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-5 hairline-t flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+              <span>PyTorch</span> • <span>ResNet-18</span> • <span>OpenCV</span> • <span>Gradio</span>
+            </div>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Case Study →</span>
+          </div>
+        </article>
+
+        <!-- =====================================================================
+             PROJECT 03: RAVINA INTERNATIONAL (COMMERCIAL B2B EXPORT PLATFORM)
+             Place your screenshot at: pic/Ravina.png
+             ===================================================================== -->
+        <article data-category="commercial" onclick="openCaseStudy('ravina')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="PREVIEW UI">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#D94E28]/10 text-[#D94E28] font-medium">
+                COMMERCIAL WEB • B2B EXPORT
+              </span>
+              <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">ravinainternational.com</span>
+            </div>
+
+            <!-- Interactive Browser-Frame Interface Preview -->
+            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-xs group-hover:shadow-md transition-shadow">
+              <!-- Browser Top Chrome -->
+              <div class="px-3 py-2 hairline-b flex items-center justify-between bg-[#ECEAE4]/80 dark:bg-[#1A1A18]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-red-400/80"></span>
+                  <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+                </div>
+                <span class="font-mono text-[10px] text-[#5A5852] dark:text-[#9A9890] truncate max-w-[190px]">https://ravinainternational.com</span>
+                <span class="font-mono text-[9px] text-[#1B7F5A] dark:text-[#28A777]">LIVE</span>
+              </div>
+
+              <!-- Active Commercial Screenshot Image (Drop file at pic/Ravina.png) -->
+              <img src="pic/Ravina.png" alt="Ravina International Web Interface" class="site-screenshot group-hover:scale-[1.02] transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+              <!-- Clean Path Fallback if pic/Ravina.png is not added yet -->
+              <div style="display: none; height: 220px;" class="p-5 flex-col items-center justify-center text-center bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 text-white">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-amber-400 mb-1.5">Screenshot Slot Ready</span>
+                <p class="font-serif text-xl text-white">Ravina International Interface</p>
+                <code class="mt-2 px-2.5 py-1 rounded bg-white/10 border border-white/15 font-mono text-[11px] text-amber-300">pic/Ravina.png</code>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-3xl group-hover:text-[#D94E28] transition-colors">
+              Ravina International — B2B Export Web Platform
+            </h3>
+
+            <p class="mt-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+              Designed and engineered a high-converting international export storefront with structured product taxonomies, technical SEO optimization, and automated buyer RFQ workflows.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+              <span>Responsive UI</span> • <span>B2B Catalog</span> • <span>Technical SEO</span>
+            </div>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Inspect UI →</span>
+          </div>
+        </article>
+
+        <!-- =====================================================================
+             PROJECT 04: MEDZORA SURGICAL (COMMERCIAL SURGICAL CATALOG & PORTAL)
+             Place your screenshot at: pic/Medzora.png
+             ===================================================================== -->
+        <article data-category="commercial" onclick="openCaseStudy('medzora')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="PREVIEW UI">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#1B7F5A]/10 text-[#1B7F5A] dark:text-[#28A777] font-medium">
+                COMMERCIAL WEB • MEDTECH EXPORT
+              </span>
+              <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">medzorasurgical.com</span>
+            </div>
+
+            <!-- Interactive Browser-Frame Interface Preview -->
+            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-xs group-hover:shadow-md transition-shadow">
+              <!-- Browser Top Chrome -->
+              <div class="px-3 py-2 hairline-b flex items-center justify-between bg-[#ECEAE4]/80 dark:bg-[#1A1A18]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-red-400/80"></span>
+                  <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+                </div>
+                <span class="font-mono text-[10px] text-[#5A5852] dark:text-[#9A9890] truncate max-w-[190px]">https://medzorasurgical.com</span>
+                <span class="font-mono text-[9px] text-[#1B7F5A] dark:text-[#28A777]">LIVE</span>
+              </div>
+
+              <!-- Active Commercial Screenshot Image (Drop file at pic/Medzora.png) -->
+              <img src="pic/Medzora.png" alt="Medzora Surgical Web Interface" class="site-screenshot group-hover:scale-[1.02] transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+              <!-- Clean Path Fallback if pic/Medzora.png is not added yet -->
+              <div style="display: none; height: 220px;" class="p-5 flex-col items-center justify-center text-center bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-teal-300 mb-1.5">Screenshot Slot Ready</span>
+                <p class="font-serif text-xl text-white">Medzora Surgical Interface</p>
+                <code class="mt-2 px-2.5 py-1 rounded bg-white/10 border border-white/15 font-mono text-[11px] text-teal-200">pic/Medzora.png</code>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-3xl group-hover:text-[#D94E28] transition-colors">
+              Medzora Surgical — Medical Catalog &amp; Inquiry Portal
+            </h3>
+
+            <p class="mt-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+              Built a specialized surgical &amp; dental instruments showcase featuring multi-tier SKU taxonomy, fast search filtering, and international hospital/distributor quote requests.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+              <span>MedTech Catalog</span> • <span>SKU Filtering</span> • <span>Export Portal</span>
+            </div>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Inspect UI →</span>
+          </div>
+        </article>
+
+        <!-- =====================================================================
+             PROJECT 05: PRISMA SYSTEMATIC LITERATURE REVIEW
+             ===================================================================== -->
+        <article data-category="research" onclick="openCaseStudy('slr')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between md:col-span-2" data-cursor="INSPECT">
+          <div class="grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-8">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/10 font-medium">
+                  RESEARCH SYNTHESIS • PRISMA METHODOLOGY
+                </span>
+                <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">2020 – 2025</span>
+              </div>
+
+              <h3 class="font-serif text-3xl sm:text-4xl group-hover:text-[#D94E28] transition-colors">
+                Multilingual Prescription Digitization — Systematic Literature Review
+              </h3>
+
+              <p class="mt-3 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+                PRISMA-compliant empirical synthesis evaluating 27 peer-reviewed studies across CRNNs, Vision Transformers (TrOCR), and Vision-Language Models for low-resource clinical handwriting recognition.
+              </p>
+            </div>
+
+            <div class="md:col-span-4 md:text-right flex flex-col md:items-end justify-between gap-4">
+              <div class="flex flex-wrap md:justify-end gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+                <span>PRISMA</span> • <span>27 Studies</span> • <span>VLM Benchmarking</span>
+              </div>
+              <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Read Synthesis →</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- =====================================================================
+             HOW TO ADD MORE PROJECTS IN THE FUTURE (COPY-PASTE TEMPLATE):
+             1. Copy the <article> block below and paste it right above this comment.
+             2. Set data-category to "ai", "commercial", or "research".
+             3. Update the onclick="openCaseStudy('your_project_key')" and add its
+                matching entry inside the `caseStudies` object in the <script> below.
+             4. Update the "All Work (05)" counter in the filter bar above.
+             =====================================================================
+        <article data-category="ai" onclick="openCaseStudy('your_project_key')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="INSPECT">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-[#D94E28]/10 text-[#D94E28] font-medium">
+                CATEGORY TAG • YEAR
+              </span>
+              <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">2026</span>
+            </div>
+            <h3 class="font-serif text-3xl sm:text-4xl group-hover:text-[#D94E28] transition-colors">
+              Your New Project Title
+            </h3>
+            <p class="mt-3 text-sm text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+              Concise 2-line description of the problem solved, architecture used, and measurable outcome.
+            </p>
+          </div>
+          <div class="mt-8 pt-5 hairline-t flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
+              <span>Tech 1</span> • <span>Tech 2</span> • <span>Tech 3</span>
+            </div>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Case Study →</span>
+          </div>
+        </article>
+        ===================================================================== -->
+
+      </div>
+    </section>
+
+    <!-- Capabilities, Enterprise & Credentials Matrix -->
+    <section id="capabilities" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 hairline-t">
+      <div class="reveal-up mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-[#D94E28]">03 / Engineering Stack & Credentials</span>
+        <h2 class="font-serif text-4xl sm:text-5xl mt-2">Technical Capabilities</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 reveal-up">
+        <div class="surface-card rounded-2xl p-6 sm:p-7">
+          <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">01 / Vision & Language AI</p>
+          <h3 class="font-serif text-2xl mb-4">Model Training & Inference</h3>
+          <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
+            <li class="flex justify-between"><span>PyTorch & YOLOv8</span><span class="text-[#111110] dark:text-white">Detection</span></li>
+            <li class="flex justify-between"><span>Qwen2.5-VL / HF</span><span class="text-[#111110] dark:text-white">VLM OCR</span></li>
+            <li class="flex justify-between"><span>OpenCV & Tesseract</span><span class="text-[#111110] dark:text-white">Pipelines</span></li>
+            <li class="flex justify-between"><span>Scikit-Learn / Pandas</span><span class="text-[#111110] dark:text-white">Analytics</span></li>
+          </ul>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 sm:p-7">
+          <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">02 / Backend & Cross-Platform</p>
+          <h3 class="font-serif text-2xl mb-4">Application Architecture</h3>
+          <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
+            <li class="flex justify-between"><span>Python / FastAPI / Django</span><span class="text-[#111110] dark:text-white">APIs</span></li>
+            <li class="flex justify-between"><span>PostgreSQL & MySQL</span><span class="text-[#111110] dark:text-white">ACID SQL</span></li>
+            <li class="flex justify-between"><span>Flutter & Dart</span><span class="text-[#111110] dark:text-white">Mobile/Web</span></li>
+            <li class="flex justify-between"><span>Streamlit & Gradio</span><span class="text-[#111110] dark:text-white">ML Apps</span></li>
+          </ul>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 sm:p-7">
+          <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">03 / Enterprise & Cloud</p>
+          <h3 class="font-serif text-2xl mb-4">ERP, Linux & Security</h3>
+          <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
+            <li class="flex justify-between"><span>SAP BTP Administration</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="flex justify-between"><span>SAP S/4HANA Finance</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="flex justify-between"><span>Cisco Net & Security</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="flex justify-between"><span>Linux & Docker</span><span class="text-[#111110] dark:text-white">Deployment</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Education & Exhibition Strip -->
+      <div class="reveal-up mt-6 surface-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <span class="font-mono text-xs text-[#1B7F5A] dark:text-[#28A777] uppercase">Academic Milestone</span>
+          <h3 class="font-serif text-2xl sm:text-3xl mt-1">BS in Information Technology — University of Management & Technology (UMT)</h3>
+          <p class="text-sm text-[#5A5852] dark:text-[#9A9890] mt-1">
+            Graduating Class of 2026 • CGPA: 3.45 / 4.00 • Exhibited <strong class="text-[#111110] dark:text-white">Medilingo</strong> at the UMT Final Year Project Showcase.
+          </p>
+        </div>
+        <div class="shrink-0 font-mono text-xs px-4 py-2.5 rounded-xl hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C]">
+        <div class="md:col-span-4 flex flex-col gap-3">
+          <!-- Primary Email Copy + Mailto Row -->
+          <div class="flex gap-2">
+            <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="flex-1 px-4 py-3.5 rounded-xl bg-[#D94E28] text-white font-mono text-xs font-semibold hover:opacity-90 transition-opacity flex items-center justify-between" data-cursor="COPY">
+              <span id="email-display" class="truncate">ahmadshahbaz4819@gmail.com</span>
+              <span class="ml-2 shrink-0">COPY ⎘</span>
+            </button>
+            <a href="mailto:ahmadshahbaz4819@gmail.com" aria-label="Send Email" class="px-3.5 py-3.5 rounded-xl hairline-all font-mono text-xs flex items-center justify-center hover:border-[#D94E28] transition-colors" data-cursor="MAIL">
+              ✉
+            </a>
+          </div>
+
+          <!-- Phone Copy + Direct Call Row -->
+          <div class="flex gap-2">
+            <button onclick="copyText('03362564463', 'Phone')" class="flex-1 px-4 py-3 rounded-xl hairline-all font-mono text-xs hover:border-[#D94E28] transition-colors flex items-center justify-between" data-cursor="COPY">
+              <span>+92 336 2564463</span>
+              <span class="text-[#5A5852] dark:text-[#9A9890]">COPY ⎘</span>
+            </button>
+            <a href="tel:+923362564463" aria-label="Call Phone" class="px-3.5 py-3 rounded-xl hairline-all font-mono text-xs flex items-center justify-center hover:border-[#D94E28] transition-colors" data-cursor="CALL">
+              ☎
+            </a>
+          </div>
+
+          <!-- Social Links -->
+          <div class="grid grid-cols-2 gap-3">
+            <a href="https://github.com/AhmedShahbaz-IT" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl hairline-all font-mono text-xs text-center hover:border-[#D94E28] transition-colors" data-cursor="GITHUB">
+              GitHub ↗
+            </a>
+            <a href="https://www.linkedin.com/in/ahmed-shahbaz-2b22a0418" target="_blank" rel="noopener noreferrer" class="px-4 py-3 rounded-xl hairline-all font-mono text-xs text-center hover:border-[#D94E28] transition-colors" data-cursor="LINKEDIN">
+              LinkedIn ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-16 pt-6 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">
+        <span>© 2026 AHMED SHAHBAZ — Portfolio</span>
+        <span>PRESS <kbd class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">⌘K</kbd> OR <kbd class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">CTRL+K</kbd> FOR QUICK NAVIGATION</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Slide-Over Case Study Drawer -->
+  <div id="case-drawer-backdrop" onclick="closeCaseStudy()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="case-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[#F6F5F1] dark:bg-[#0D0D0C] hairline-all z-50 transform translate-x-full transition-transform duration-400 ease-out overflow-y-auto p-6 sm:p-10 shadow-2xl">
+    <div class="flex items-center justify-between pb-5 hairline-b">
+      <span id="drawer-tag" class="font-mono text-xs uppercase text-[#D94E28]">CASE STUDY</span>
+      <button onclick="closeCaseStudy()" class="px-3 py-1.5 rounded-lg hairline-all font-mono text-xs hover:border-[#D94E28]">
+        ESC / CLOSE ✕
+      </button>
+    </div>
+
+    <div id="drawer-content" class="mt-6 space-y-6"></div>
+  </aside>
+
+  <!-- Quick Command Palette Modal (Ctrl+K / Cmd+K) -->
+  <div id="cmd-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-start justify-center pt-24 px-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#F6F5F1] dark:bg-[#161614] hairline-all shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 hairline-b flex items-center justify-between">
+        <input id="cmd-input" type="text" placeholder="Type a command or jump to section..." class="w-full bg-transparent text-sm font-mono focus:outline-none" />
+        <button onclick="toggleCmdModal(false)" class="font-mono text-xs text-[#5A5852]">ESC</button>
+      </div>
+      <div id="cmd-list" class="p-2 max-h-72 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 font-mono text-xs">
+        <button onclick="runCmd('simulator')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+          <span>Launch Medilingo Live Pipeline Simulator</span><span>#simulator</span>
+        </button>
+        <button onclick="runCmd('work')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+          <span>Inspect Selected Engineering Case Studies</span><span>#work</span>
+        </button>
+        <button onclick="runCmd('copy-email')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+          <span>Copy Email (ahmadshahbaz4819@gmail.com)</span><span>ACTION</span>
+        </button>
+        <button onclick="runCmd('copy-phone')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+          <span>Copy Phone (03362564463)</span><span>ACTION</span>
+        </button>
+        <button onclick="runCmd('theme')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+          <span>Switch Daylight / Studio Obsidian Theme</span><span>THEME</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs shadow-xl transform translate-y-20 opacity-0 transition-all duration-300">
+    Email copied to clipboard
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. THEME MANAGEMENT (Editorial Daylight vs Studio Obsidian)
+    // =========================================================
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
+      }
+      localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+    }
+
+    const savedTheme = localStorage.getItem('portfolio-theme');
+    applyTheme(savedTheme === 'dark');
+
+    themeBtn.addEventListener('click', () => {
+      applyTheme(!htmlEl.classList.contains('dark'));
+    });
+
+    // =========================================================
+    // 2. AMBIENT KINETIC DOT-GRID CANVAS (Mouse-Reactive)
+    // =========================================================
+    const canvas = document.getElementById('kinetic-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    const mouse = { x: -1000, y: -1000 };
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    function drawKineticGrid() {
+      ctx.clearRect(0, 0, width, height);
+      const isDark = htmlEl.classList.contains('dark');
+      const spacing = 36;
+      const radius = 140;
+
+      for (let x = 20; x < width; x += spacing) {
+        for (let y = 20; y < height; y += spacing) {
+          const dx = mouse.x - x;
+          const dy = mouse.y - y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          let drawX = x;
+          let drawY = y;
+          let dotSize = 1.1;
+
+          if (dist < radius) {
+            const force = (1 - dist / radius) * 6;
+            drawX -= (dx / dist) * force;
+            drawY -= (dy / dist) * force;
+            dotSize = 1.1 + (1 - dist / radius) * 1.4;
+            ctx.fillStyle = '#D94E28';
+          } else {
+            ctx.fillStyle = isDark ? 'rgba(242, 240, 234, 0.14)' : 'rgba(17, 17, 16, 0.14)';
+          }
+
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, dotSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(drawKineticGrid);
+    }
+    drawKineticGrid();
+
+    // =========================================================
+    // 3. CUSTOM MAGNETIC CURSOR FOLLOWER
+    // =========================================================
+    const cursorFollower = document.getElementById('cursor-follower');
+    const cursorLabel = document.getElementById('cursor-label');
+    let curX = 0, curY = 0, targetX = 0, targetY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      cursorFollower.style.opacity = '1';
+    });
+
+    function animateCursor() {
+      curX += (targetX - curX) * 0.22;
+      curY += (targetY - curY) * 0.22;
+      cursorFollower.style.left = curX + 'px';
+      cursorFollower.style.top = curY + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('[data-cursor]').forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        const label = el.getAttribute('data-cursor');
+        cursorFollower.style.width = '76px';
+        cursorFollower.style.height = '28px';
+        cursorLabel.textContent = label;
+        cursorLabel.classList.remove('hidden');
+      });
+      el.addEventListener('mouseleave', () => {
+        cursorFollower.style.width = '12px';
+        cursorFollower.style.height = '12px';
+        cursorLabel.classList.add('hidden');
+      });
+    });
+
+    // =========================================================
+    // 4. SCROLL REVEAL OBSERVER
+    // =========================================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
+
+    // =========================================================
+    // 5. MEDILINGO INTERACTIVE PIPELINE SIMULATOR
+    // =========================================================
+    let currentSimStage = 'yolo';
+    let currentConf = 0.65;
+
+    const confSlider = document.getElementById('conf-slider');
+    const confValueLabel = document.getElementById('conf-value');
+    const simOutput = document.getElementById('sim-output');
+    const inspectorTitle = document.getElementById('inspector-title');
+    const detectedCountBadge = document.getElementById('detected-count-badge');
+
+    function setSimStage(stage) {
+      currentSimStage = stage;
+      document.querySelectorAll('.sim-tab').forEach((btn) => {
+        btn.classList.remove('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
+      });
+      const activeTab = document.getElementById('tab-' + stage);
+      activeTab.classList.add('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
+      updateSimulator();
+    }
+
+    confSlider.addEventListener('input', (e) => {
+      currentConf = parseFloat(e.target.value);
+      confValueLabel.textContent = currentConf.toFixed(2);
+      updateSimulator();
+    });
+
+    function updateSimulator() {
+      const fields = document.querySelectorAll('#rx-sheet [data-field]');
+      const activeDetections = [];
+
+      fields.forEach((el) => {
+        const fieldName = el.getAttribute('data-field');
+        const conf = parseFloat(el.getAttribute('data-conf'));
+        const tag = el.querySelector('.bbox-tag');
+        const passes = conf >= currentConf;
+
+        // Reset styles
+        el.style.outline = 'none';
+        el.style.backgroundColor = '';
+        if (tag) tag.classList.add('hidden');
+
+        if (passes) {
+          activeDetections.push({ field: fieldName, confidence: conf });
+          if (currentSimStage === 'yolo' || currentSimStage === 'vlm') {
+            el.style.outline = conf >= 0.8 ? '1.5px solid #D94E28' : '1.5px dashed #D97706';
+            if (tag && currentSimStage === 'yolo') tag.classList.remove('hidden');
+          }
+        }
+      });
+
+      detectedCountBadge.textContent = `${activeDetections.length} / ${fields.length} FIELDS ACTIVE`;
+
+      if (currentSimStage === 'raw') {
+        inspectorTitle.textContent = 'STAGE 1 • INPUT PREPROCESSING';
+        simOutput.textContent = JSON.stringify({
+          input_image: "SAMPLE_RX_042.JPG",
+          resolution: "1280x960",
+          script_profile: ["English (Cursive)", "Urdu (Nastaliq)"],
+          canonical_schema: "14 clinical classes (consolidated from 36 raw labels)",
+          status: "Ready for YOLOv8-s localization"
+        }, null, 2);
+      } else if (currentSimStage === 'yolo') {
+        inspectorTitle.textContent = 'STAGE 2 • YOLOV8-S BOUNDING BOXES';
+        simOutput.textContent = JSON.stringify({
+          detector: "yolov8s-canonical-1280.pt",
+          confidence_threshold: currentConf,
+          active_detections: activeDetections.length,
+          boxes: activeDetections
+        }, null, 2);
+      } else {
+        inspectorTitle.textContent = 'STAGE 3 • QWEN2.5-VL STRUCTURED OUTPUT';
+        const includeSecondMed = currentConf <= 0.58;
+        const meds = [
+          {
+            type: "Tab.",
+            name: "Augmentin",
+            power: "625 mg",
+            dose_en: "1 + 0 + 1 x 5 Days",
+            dose_ur: "صبح و شام کھانے کے بعد",
+            confidence: 0.91
+          }
+        ];
+        if (includeSecondMed) {
+          meds.push({
+            type: "Cap.",
+            name: "Risek",
+            power: "40 mg",
+            dose_en: "1 OD before breakfast",
+            dose_ur: "ناشتے سے پہلے",
+            confidence: 0.55,
+            verification_flag: "LOW_CONFIDENCE_REVIEW"
+          });
+        }
+        simOutput.textContent = JSON.stringify({
+          vlm_engine: "Qwen/Qwen2.5-VL-3B-Instruct",
+          ocr_fallback: "Tesseract (eng+urd)",
+          patient: {
+            name: currentConf <= 0.94 ? "Tariq Mahmood" : null,
+            age_gender: currentConf <= 0.89 ? "46 Y / M" : null,
+            bp: currentConf <= 0.72 ? "135/85 mmHg" : null
+          },
+          medications: meds
+        }, null, 2);
+      }
+    }
+    updateSimulator();
+
+    // =========================================================
+    // 6. PROJECT CATEGORY FILTERING
+    // =========================================================
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.classList.remove('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
+          b.classList.add('hairline-all');
+        });
+        btn.classList.add('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
+        btn.classList.remove('hairline-all');
+
+        const filter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.project-card').forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          if (filter === 'all' || cat === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // =========================================================
+    // 7. SLIDE-OVER ARCHITECTURAL CASE STUDY DRAWER
+    //    (Add new project details here whenever adding a card)
+    // =========================================================
+    const caseStudies = {
+      medilingo: {
+        tag: "FLAGSHIP FYP • DOCUMENT INTELLIGENCE",
+        title: "Medilingo — Bilingual Handwritten Prescription Recognition",
+        problem: "Pakistani outpatient prescriptions mix cursive English drug names with handwritten Nastaliq Urdu dosage instructions on unstructured layouts, causing standard printed-text OCR engines to fail completely.",
+        architecture: [
+          "Consolidated 36 noisy, duplicate Roboflow dataset labels into 14 canonical clinical classes across 635 images (15,922 bounding boxes).",
+          "Trained high-resolution YOLOv8-s (1280px) to localize patient metadata, vitals, and medication blocks.",
+          "Passed cropped regions into Qwen2.5-VL-3B-Instruct with field-aware prompts (preserving Urdu script verbatim) alongside a PyTesseract (eng+urd) CPU fallback.",
+          "Built FastAPI inference endpoints and an interactive Streamlit clinical review UI with low-confidence verification alerts."
+        ],
+        metrics: ["0.895 Validation mAP@50", "0.771 Test mAP@50", "14 Canonical Classes"],
+        repo: "https://github.com/AhmedShahbaz-IT/medilingo-prescription-ocr",
+        ctaLabel: "Inspect on GitHub ↗"
+      },
+      pharma: {
+        tag: "DEEP LEARNING • COMPUTER VISION",
+        title: "Handwritten Medicine Classification Engine",
+        problem: "Pharmacists and clinical digitization systems face high ambiguity when distinguishing visually similar handwritten medication brand names.",
+        architecture: [
+          "Curated and preprocessed 4,680 handwritten prescription image crops spanning 78 distinct pharmaceutical brand classes.",
+          "Implemented ResNet-18 transfer learning in PyTorch with domain-specific affine/contrast augmentations.",
+          "Deployed an interactive Gradio web interface enabling instant top-k prediction probability inspection."
+        ],
+        metrics: ["78 Medication Classes", "4,680 Training Crops", "Real-Time Gradio UI"],
+        repo: "https://github.com/AhmedShahbaz-IT",
+        ctaLabel: "View GitHub Profile ↗"
+      },
+      ravina: {
+        tag: "COMMERCIAL WEB • B2B EXPORT PLATFORM",
+        title: "Ravina International — B2B Export & Manufacturing Platform",
+        problem: "Export manufacturers require a credible, fast-loading international digital storefront that organizes diverse product lines and converts overseas buyers into structured RFQ leads.",
+        architecture: [
+          "Engineered a responsive multi-category B2B catalog tailored for international buyers and private-label OEM inquiries.",
+          "Structured semantic HTML5, clean URL architecture, and metadata for high-intent export search visibility.",
+          "Built frictionless product inquiry and quotation request workflows optimized for both desktop procurement teams and mobile buyers."
+        ],
+        metrics: ["Live Commercial Site", "B2B OEM Catalog", "Technical SEO"],
+        previewHtml: `
+          <div class="rounded-xl overflow-hidden hairline-all bg-neutral-900 text-white p-3">
+            <div class="flex items-center justify-between text-[10px] font-mono text-amber-400 pb-2 mb-2 border-b border-white/10">
+              <span>RAVINA INTERNATIONAL • INTERFACE</span>
+              <span>ravinainternational.com</span>
+            </div>
+            <img src="pic/Ravina.png" alt="Ravina International Web Interface" class="drawer-screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display: none; height: 180px;" class="rounded-lg bg-white/5 border border-white/10 flex-col items-center justify-center text-center p-4">
+              <span class="font-mono text-[10px] text-amber-400 uppercase">Place Screenshot At</span>
+              <code class="mt-1.5 px-2.5 py-1 rounded bg-black/40 font-mono text-xs text-amber-300">pic/Ravina.png</code>
+            </div>
+          </div>
+        `,
+        repo: "https://ravinainternational.com",
+        ctaLabel: "Visit Live Website ↗"
+      },
+      medzora: {
+        tag: "COMMERCIAL WEB • MEDTECH & SURGICAL EXPORT",
+        title: "Medzora Surgical — Surgical Instruments Catalog & Portal",
+        problem: "International surgical distributors and hospital procurement officers need rapid SKU lookup across hundreds of specialized surgical and dental instruments.",
+        architecture: [
+          "Architected a clean, clinical-grade digital catalog organizing surgical, dental, and diagnostic instruments by specialty and SKU.",
+          "Implemented responsive product detail views with material specifications, QA standards, and multi-item quote inquiry flows.",
+          "Optimized asset delivery and mobile responsiveness for seamless international distributor access."
+        ],
+        metrics: ["Live MedTech Portal", "SKU-Based Catalog", "Global Distributor RFQ"],
+        previewHtml: `
+          <div class="rounded-xl overflow-hidden hairline-all bg-slate-900 text-white p-3">
+            <div class="flex items-center justify-between text-[10px] font-mono text-teal-300 pb-2 mb-2 border-b border-white/10">
+              <span>MEDZORA SURGICAL • INTERFACE</span>
+              <span>medzorasurgical.com</span>
+            </div>
+            <img src="pic/Medzora.png" alt="Medzora Surgical Web Interface" class="drawer-screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display: none; height: 180px;" class="rounded-lg bg-white/5 border border-white/10 flex-col items-center justify-center text-center p-4">
+              <span class="font-mono text-[10px] text-teal-300 uppercase">Place Screenshot At</span>
+              <code class="mt-1.5 px-2.5 py-1 rounded bg-black/40 font-mono text-xs text-teal-200">pic/Medzora.png</code>
+            </div>
+          </div>
+        `,
+        repo: "https://medzorasurgical.com",
+        ctaLabel: "Visit Live Website ↗"
+      },
+      slr: {
+        tag: "ACADEMIC RESEARCH • PRISMA METHODOLOGY",
+        title: "Multilingual Prescription Digitization — Systematic Literature Review",
+        problem: "Fragmented evaluation benchmarks across low-resource scripts (Urdu, Arabic, Indic) make comparing traditional OCR and modern Vision-Language Models difficult.",
+        architecture: [
+          "Executed a PRISMA-compliant Systematic Literature Review screening peer-reviewed studies published between 2020 and 2025.",
+          "Synthesized 27 core studies comparing CRNNs, Vision Transformers (TrOCR), and multimodal VLMs on CER/WER and layout parsing.",
+          "Identified key dataset gaps that directly informed the two-stage Medilingo architecture."
+        ],
+        metrics: ["27 Studies Synthesized", "2020–2025 Coverage", "PRISMA Compliant"],
+        repo: "https://github.com/AhmedShahbaz-IT",
+        ctaLabel: "View Research Profile ↗"
+      }
+
+      /* =====================================================================
+         FUTURE PROJECT CASE STUDY TEMPLATE (Copy & paste inside `caseStudies`):
+         =====================================================================
+      your_project_key: {
+        tag: "DOMAIN • TECH FOCUS",
+        title: "Your New Project Title",
+        problem: "What real-world problem did this project solve?",
+        architecture: [
+          "Key engineering step or model architecture decision #1.",
+          "Key engineering step or deployment decision #2."
+        ],
+        metrics: ["Metric 1", "Metric 2", "Metric 3"],
+        repo: "https://github.com/AhmedShahbaz-IT",
+        ctaLabel: "Inspect on GitHub ↗"
+      }
+      */
+    };
+
+    const drawer = document.getElementById('case-drawer');
+    const drawerBackdrop = document.getElementById('case-drawer-backdrop');
+    const drawerTag = document.getElementById('drawer-tag');
+    const drawerContent = document.getElementById('drawer-content');
+
+    function openCaseStudy(key) {
+      const data = caseStudies[key];
+      if (!data) return;
+
+      drawerTag.textContent = data.tag;
+      drawerContent.innerHTML = `
+        <h2 class="font-serif text-3xl sm:text-4xl leading-tight">${data.title}</h2>
+        <div class="flex flex-wrap gap-2">
+          ${data.metrics.map(m => `<span class="px-3 py-1 rounded-full hairline-all font-mono text-xs text-[#1B7F5A] dark:text-[#28A777]">${m}</span>`).join('')}
+        </div>
+        ${data.previewHtml ? data.previewHtml : ''}
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890] mb-2">Problem Statement</h4>
+          <p class="text-sm leading-relaxed">${data.problem}</p>
+        </div>
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890] mb-3">Engineering &amp; Architecture Decisions</h4>
+          <ul class="space-y-3">
+            ${data.architecture.map(item => `
+              <li class="text-sm leading-relaxed flex gap-3">
+                <span class="font-mono text-[#D94E28]">→</span>
+                <span>${item}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <div class="pt-6 hairline-t flex gap-3">
+          <a href="${data.repo}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#D94E28] text-white font-mono text-xs uppercase tracking-wider font-semibold hover:opacity-90">
+            ${data.ctaLabel || 'Inspect Project ↗'}
+          </a>
+        </div>
+      `;
+
+      drawerBackdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawerBackdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCaseStudy() {
+      drawer.classList.add('translate-x-full');
+      drawerBackdrop.classList.add('opacity-0');
+      setTimeout(() => drawerBackdrop.classList.add('hidden'), 320);
+    }
+
+    // =========================================================
+    // 8. COMMAND PALETTE (CTRL+K / CMD+K) & CLIPBOARD TOAST
+    // =========================================================
+    const cmdModal = document.getElementById('cmd-modal');
+    const cmdTrigger = document.getElementById('cmd-trigger');
+    const cmdInput = document.getElementById('cmd-input');
+
+    function toggleCmdModal(force) {
+      const show = typeof force === 'boolean' ? force : cmdModal.classList.contains('hidden');
+      if (show) {
+        cmdModal.classList.remove('hidden');
+        cmdModal.classList.add('flex');
+        cmdInput.value = '';
+        cmdInput.focus();
+      } else {
+        cmdModal.classList.add('hidden');
+        cmdModal.classList.remove('flex');
+      }
+    }
+
+    cmdTrigger.addEventListener('click', () => toggleCmdModal(true));
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleCmdModal();
+      }
+      if (e.key === 'Escape') {
+        toggleCmdModal(false);
+        closeCaseStudy();
+      }
+    });
+
+    function runCmd(action) {
+      toggleCmdModal(false);
+      if (action === 'copy-email') return copyText('ahmadshahbaz4819@gmail.com', 'Email');
+      if (action === 'copy-phone') return copyText('03362564463', 'Phone');
+      if (action === 'theme') return applyTheme(!htmlEl.classList.contains('dark'));
+      const target = document.getElementById(action);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyText(value, label) {
+      const tempInput = document.createElement('input');
+      tempInput.value = value;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById('toast');
+      toast.textContent = `${label} (${value}) copied to clipboard`;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>

@@ -42,8 +42,8 @@
       --border-hairline: #DCD9D0;
       --accent: #D94E28;
       --status: #1B7F5A;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
-
     html.dark {
       --bg-primary: #0D0D0C;
       --bg-secondary: #161614;
@@ -57,139 +57,193 @@
     body {
       background-color: var(--bg-primary);
       color: var(--text-primary);
-      transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: background-color 0.45s var(--ease), color 0.45s var(--ease);
       overflow-x: hidden;
     }
+    section[id] { scroll-margin-top: 64px; }
 
+    /* ---------- Surfaces ---------- */
     .surface-card {
       background-color: var(--bg-secondary);
       border: 1px solid var(--border-hairline);
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, background-color 0.45s ease;
+      transition: transform .35s var(--ease), border-color .3s ease, background-color .45s ease;
     }
+    .surface-card:hover { border-color: var(--accent); }
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-all { border: 1px solid var(--border-hairline); }
 
-    .surface-card:hover {
-      border-color: var(--accent);
-    }
-
-    .hairline-b {
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .hairline-t {
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .hairline-all {
-      border: 1px solid var(--border-hairline);
-    }
-
-    /* Staggered Reveal Animations */
+    /* ---------- Scroll reveal (uses `translate` so it never fights hover transforms) ---------- */
     .reveal-up {
       opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      translate: 0 28px;
+      transition: opacity .8s var(--ease), translate .8s var(--ease);
+    }
+    .reveal-up.is-visible { opacity: 1; translate: 0 0; }
+    .surface-card.reveal-up {
+      transition: opacity .8s var(--ease), translate .8s var(--ease), transform .35s var(--ease), border-color .3s ease, background-color .45s ease;
     }
 
-    .reveal-up.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    /* ---------- Hero masked line reveal ---------- */
+    .hero-line-wrap { overflow: hidden; display: block; padding-bottom: .06em; }
+    .hero-line { display: block; transform: translateY(105%); animation: lineRise .95s var(--ease) forwards; }
+    @keyframes lineRise { to { transform: translateY(0); } }
 
-    /* Hero Masked Line Reveal */
-    .hero-line-wrap {
-      overflow: hidden;
-      display: block;
+    /* ---------- Header ---------- */
+    #site-header { transition: background-color .3s ease, box-shadow .3s ease; }
+    #site-header.scrolled { box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); }
+    .nav-link { position: relative; padding: 4px 0; transition: color .25s ease; }
+    .nav-link::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease);
     }
+    .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+    .nav-link.active { color: var(--accent); }
 
-    .hero-line {
-      display: block;
-      transform: translateY(105%);
-      animation: lineRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    /* Hamburger */
+    #menu-toggle span { display: block; height: 1.5px; width: 18px; background: currentColor; transition: transform .35s var(--ease), opacity .2s ease; }
+    #menu-toggle span + span { margin-top: 5px; }
+    #menu-toggle.open span:nth-child(1) { transform: translateY(3.25px) rotate(45deg); }
+    #menu-toggle.open span:nth-child(2) { transform: translateY(-3.25px) rotate(-45deg); }
+    #mobile-menu {
+      clip-path: inset(0 0 100% 0); visibility: hidden;
+      transition: clip-path .5s var(--ease), visibility 0s .5s;
     }
+    #mobile-menu.open { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .5s var(--ease), visibility 0s 0s; }
+    #mobile-menu a { opacity: 0; transform: translateY(12px); transition: opacity .4s ease, transform .5s var(--ease), color .2s; }
+    #mobile-menu.open a { opacity: 1; transform: none; }
+    #mobile-menu.open a:nth-child(1) { transition-delay: .08s; }
+    #mobile-menu.open a:nth-child(2) { transition-delay: .14s; }
+    #mobile-menu.open a:nth-child(3) { transition-delay: .20s; }
+    #mobile-menu.open a:nth-child(4) { transition-delay: .26s; }
 
-    @keyframes lineRise {
-      to { transform: translateY(0); }
-    }
-
-    /* Custom Magnetic Cursor Pill (Desktop only) */
+    /* ---------- Cursor ---------- */
     #cursor-follower {
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 9999;
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
       transform: translate(-50%, -50%);
-      transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                  height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                  background-color 0.28s ease,
-                  opacity 0.2s ease;
+      transition: width .28s var(--ease), height .28s var(--ease), background-color .28s ease, opacity .2s ease;
+    }
+    @media (hover: none), (pointer: coarse) { #cursor-follower { display: none !important; } }
+
+    /* ---------- Magnetic buttons ---------- */
+    .magnetic-btn {
+      display: inline-block;
+      transition: transform .25s var(--ease), background-color .3s ease, border-color .3s ease, color .3s ease, opacity .3s ease !important;
     }
 
-    @media (hover: none) and (pointer: coarse) {
-      #cursor-follower { display: none !important; }
-    }
-
-    /* Custom Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--border-hairline);
-    }
+    /* ---------- Range slider ---------- */
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--border-hairline); }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 16px;
-      width: 16px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-top: -6px;
-      transition: transform 0.15s ease;
+      -webkit-appearance: none; appearance: none; height: 16px; width: 16px; border-radius: 50%;
+      background: var(--accent); margin-top: -6px; transition: transform .15s ease;
     }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--border-hairline); }
+    input[type="range"]::-moz-range-thumb { height: 16px; width: 16px; border: 0; border-radius: 50%; background: var(--accent); }
 
-    /* Subtle Paper Grain Overlay */
+    /* ---------- Grain ---------- */
     .grain-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0.028;
+      position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.028;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
-    /* Prescription Bounding Box Pulse */
-    @keyframes boxFadeIn {
-      from { opacity: 0; transform: scale(0.97); }
-      to { opacity: 1; transform: scale(1); }
+    /* ---------- Simulator ---------- */
+    @keyframes boxFadeIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+    .yolo-box { animation: boxFadeIn .3s var(--ease) forwards; }
+    #rx-sheet [data-field] { transition: outline-color .25s ease; outline-offset: 1px; }
+    .sim-tab { color: var(--text-muted); }
+    .sim-tab:hover { color: var(--accent); }
+    .scanline {
+      position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; pointer-events: none; z-index: 5;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 18px 4px rgba(217, 78, 40, .45);
     }
-    .yolo-box {
-      animation: boxFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .scanline.run { animation: scan 1.1s var(--ease) forwards; }
+    @keyframes scan { 0% { top: 0; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+    #sim-output.flash { animation: outFlash .6s ease; }
+    @keyframes outFlash { 0% { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(217,78,40,.25); } 100% { border-color: #272724; box-shadow: none; } }
 
-    /* Commercial Site Screenshot Styling */
-    .site-screenshot {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-      object-position: top center;
-      display: block;
+    /* ---------- Project cards ---------- */
+    .project-card { position: relative; overflow: hidden; }
+    .project-card::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 78, 40, .10), transparent 60%);
     }
+    .project-card:hover::before { opacity: 1; }
 
-    .drawer-screenshot {
-      width: 100%;
-      max-height: 320px;
-      object-fit: cover;
-      object-position: top center;
-      border-radius: 8px;
-      display: block;
+    .site-screenshot { width: 100%; height: 220px; object-fit: cover; object-position: top center; display: block; }
+    .drawer-screenshot { width: 100%; max-height: 320px; object-fit: cover; object-position: top center; border-radius: 8px; display: block; }
+
+    /* Mobile swipe slider for project cards */
+    #projects-grid { position: relative; }
+    @media (max-width: 767px) {
+      #projects-grid {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px;
+        margin-inline: -20px; padding: 4px 20px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      #projects-grid::-webkit-scrollbar { display: none; }
+      #projects-grid > .project-card { flex: 0 0 86%; scroll-snap-align: center; }
+    }
+    .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--border-hairline); transition: width .35s var(--ease), background-color .3s ease; }
+    .dot.active { width: 24px; background: var(--accent); }
+
+    /* ---------- Hero photo + floating chips ---------- */
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .float-chip { animation: floaty 5s ease-in-out infinite; will-change: transform; }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+    .ring-spin { animation: spin360 40s linear infinite; }
+
+    /* ---------- Marquee ---------- */
+    .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee-group { display: flex; align-items: center; gap: 2.25rem; padding-right: 2.25rem; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ---------- Capability rows ---------- */
+    .cap-row { position: relative; padding-bottom: 6px; }
+    .cap-row::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+    .surface-card:hover .cap-row::after { transform: scaleX(.12); }
+    .cap-row:hover::after { transform: scaleX(1) !important; }
+
+    /* Education accent bar */
+    .edu-card { position: relative; overflow: hidden; }
+    .edu-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent);
+      transform: scaleY(0); transform-origin: top; transition: transform 1s .3s var(--ease);
+    }
+    .edu-card.is-visible::before { transform: scaleY(1); }
+
+    /* ---------- Drawer ---------- */
+    #case-drawer {
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .55s var(--ease), visibility 0s .55s;
+    }
+    #case-drawer.open { transform: none; visibility: visible; transition: transform .55s var(--ease), visibility 0s 0s; }
+    #case-drawer-backdrop { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+    #case-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    #drawer-content > * { opacity: 0; translate: 0 18px; }
+    #case-drawer.open #drawer-content > * { animation: drawerIn .65s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 70ms + 160ms); }
+    @keyframes drawerIn { to { opacity: 1; translate: 0 0; } }
+
+    /* ---------- Command palette ---------- */
+    #cmd-modal { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+    #cmd-modal.open { opacity: 1; pointer-events: auto; }
+    #cmd-panel { transform: translateY(-14px) scale(.98); transition: transform .35s var(--ease); }
+    #cmd-modal.open #cmd-panel { transform: none; }
+
+    /* ---------- Floating quick-contact ---------- */
+    #fab-panel { opacity: 0; transform: translateY(14px) scale(.96); transform-origin: bottom right; pointer-events: none; transition: opacity .25s ease, transform .4s var(--ease); }
+    #fab-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+    #fab-btn .fab-ping { animation: ping 2.4s cubic-bezier(0, 0, .2, 1) infinite; }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-up { opacity: 1; translate: none; transition: none; }
+      .hero-line { animation: none; transform: none; }
+      .float-chip, .ring-spin, .marquee-track { animation: none; }
+      html { scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -207,18 +261,19 @@
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#F6F5F1]/85 dark:bg-[#0D0D0C]/85 hairline-b transition-colors duration-300">
+  <header id="site-header" class="sticky top-0 z-40 backdrop-blur-md bg-[#F6F5F1]/85 dark:bg-[#0D0D0C]/85 hairline-b">
+    <div id="scroll-progress" class="absolute left-0 bottom-[-1px] h-[2px] w-full origin-left bg-[#D94E28]" style="transform: scaleX(0);"></div>
     <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 group" data-cursor="TOP">
+      <a href="#home" class="flex items-center gap-2.5 group" data-cursor="TOP">
         <span class="w-2.5 h-2.5 rounded-full bg-[#D94E28] group-hover:scale-125 transition-transform"></span>
         <span class="font-mono text-sm font-semibold tracking-tight">AHMED SHAHBAZ</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890]">
-        <a href="#work" class="hover:text-[#D94E28] transition-colors">Selected Work</a>
-        <a href="#simulator" class="hover:text-[#D94E28] transition-colors">Live VLM Demo</a>
-        <a href="#capabilities" class="hover:text-[#D94E28] transition-colors">Architecture & Stack</a>
-        <a href="#contact" class="hover:text-[#D94E28] transition-colors">Contact</a>
+        <a href="#work" class="nav-link">Selected Work</a>
+        <a href="#simulator" class="nav-link">Live VLM Demo</a>
+        <a href="#capabilities" class="nav-link">Architecture & Stack</a>
+        <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
       <div class="flex items-center gap-2.5">
@@ -230,24 +285,37 @@
 
         <!-- Theme Switcher -->
         <button id="theme-toggle" aria-label="Toggle color theme" class="p-2 rounded-lg hairline-all hover:border-[#D94E28] transition-colors" data-cursor="THEME">
-          <!-- Sun Icon (shown in dark mode) -->
           <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
-          <!-- Moon Icon (shown in light mode) -->
           <svg id="icon-moon" class="w-4 h-4 text-[#111110]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden p-2.5 rounded-lg hairline-all hover:border-[#D94E28] transition-colors">
+          <span></span><span></span>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="md:hidden fixed left-0 right-0 top-16 z-30 bg-[#F6F5F1] dark:bg-[#0D0D0C] hairline-b">
+    <nav class="max-w-6xl mx-auto px-5 py-6 flex flex-col gap-1 font-mono text-sm uppercase tracking-wider">
+      <a href="#work" class="py-3 hairline-b hover:text-[#D94E28]">Selected Work</a>
+      <a href="#simulator" class="py-3 hairline-b hover:text-[#D94E28]">Live VLM Demo</a>
+      <a href="#capabilities" class="py-3 hairline-b hover:text-[#D94E28]">Architecture & Stack</a>
+      <a href="#contact" class="py-3 hover:text-[#D94E28]">Contact</a>
+    </nav>
+  </div>
+
   <main class="relative z-10">
 
     <!-- Editorial Hero Section -->
-    <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28">
+    <section id="home" class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full hairline-all bg-[#ECEAE4]/60 dark:bg-[#161614]/80">
           <span class="relative flex h-2 w-2">
@@ -278,47 +346,101 @@
         </span>
       </h1>
 
-      <div class="mt-10 sm:mt-14 grid md:grid-cols-12 gap-8 items-end">
-        <p class="md:col-span-7 text-base sm:text-lg text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
-          I'm <strong class="font-semibold text-[#111110] dark:text-[#F2F0EA]">Ahmed Shahbaz</strong>, an AI/ML &amp; Software Engineer specializing in <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">Computer Vision &amp; Vision-Language pipelines</span>, <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">SAP ERP (S/4HANA Finance) &amp; SAP BTP Administration</span>, and production full-stack commercial web platforms.
-        </p>
+      <div class="mt-10 sm:mt-14 grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left: intro + actions -->
+        <div class="lg:col-span-7 reveal-up">
+          <p class="text-base sm:text-lg text-[#5A5852] dark:text-[#9A9890] leading-relaxed">
+            I'm <strong class="font-semibold text-[#111110] dark:text-[#F2F0EA]">Ahmed Shahbaz</strong>, an AI/ML &amp; Software Engineer specializing in <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">Computer Vision &amp; Vision-Language pipelines</span>, <span class="text-[#111110] dark:text-[#F2F0EA] font-medium">SAP ERP (S/4HANA Finance) &amp; SAP BTP Administration</span>, and production full-stack commercial web platforms.
+          </p>
 
-        <div class="md:col-span-5 flex flex-wrap md:justify-end gap-3">
-          <a href="#simulator" class="magnetic-btn px-5 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-[#D94E28] dark:hover:bg-[#D94E28] dark:hover:text-white transition-colors" data-cursor="TRY DEMO">
-            Test Medilingo Live ↓
-          </a>
-          <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28] transition-colors" data-cursor="COPY">
-            Copy Email
-          </button>
-          <a href="tel:+923362564463" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28] transition-colors" data-cursor="CALL">
-            0336-2564463
-          </a>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#simulator" class="magnetic-btn px-5 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs uppercase tracking-wider font-semibold hover:bg-[#D94E28] dark:hover:bg-[#D94E28] dark:hover:text-white" data-cursor="TRY DEMO">
+              Test Medilingo Live ↓
+            </a>
+            <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28]" data-cursor="COPY">
+              Copy Email
+            </button>
+            <a href="tel:+923362564463" class="magnetic-btn px-4 py-3 rounded-xl hairline-all font-mono text-xs uppercase tracking-wider font-medium hover:border-[#D94E28]" data-cursor="CALL">
+              0336-2564463
+            </a>
+          </div>
+
+          <!-- Quick links to featured projects -->
+          <div class="mt-8 flex flex-wrap items-center gap-2.5 font-mono text-xs">
+            <span class="text-[#5A5852] dark:text-[#9A9890] uppercase tracking-wider">Selected Work</span>
+            <button onclick="openCaseStudy('medilingo')" class="px-3 py-1.5 rounded-full hairline-all hover:border-[#D94E28] hover:text-[#D94E28] transition-colors" data-cursor="INSPECT">Medilingo</button>
+            <button onclick="openCaseStudy('ravina')" class="px-3 py-1.5 rounded-full hairline-all hover:border-[#D94E28] hover:text-[#D94E28] transition-colors" data-cursor="INSPECT">Ravina International</button>
+            <button onclick="openCaseStudy('medzora')" class="px-3 py-1.5 rounded-full hairline-all hover:border-[#D94E28] hover:text-[#D94E28] transition-colors" data-cursor="INSPECT">Medzora Surgical</button>
+          </div>
+        </div>
+
+        <!-- Right: portrait with floating tags -->
+        <div class="lg:col-span-5 reveal-up flex justify-center lg:justify-end">
+          <div id="hero-photo" class="relative w-60 sm:w-72 aspect-[4/5] mx-6">
+            <div class="ring-spin absolute -inset-4 rounded-[2.2rem] border border-dashed border-[#D94E28]/50"></div>
+            <div class="absolute inset-0 rounded-[2rem] overflow-hidden hairline-all bg-[#ECEAE4] dark:bg-[#161614] flex items-center justify-center">
+              <!-- TODO: Yahan apni profile photo ka path ya link paste karein (e.g. pic/profile.jpg ya https://...) -->
+              <img src="pic/Images.jpeg" id="profile-img" src="" alt="Ahmed Shahbaz" class="absolute inset-0 w-full h-full object-cover" />
+              <span id="profile-mono" class="hidden font-serif italic text-7xl text-[#D94E28]">AS</span>
+            </div>
+
+            <span data-depth="16" class="float-chip absolute -left-4 sm:-left-8 top-8 px-3 py-1.5 rounded-full bg-[#F6F5F1]/90 dark:bg-[#161614]/90 hairline-all font-mono text-[11px] text-[#D94E28] shadow-sm backdrop-blur-sm" style="animation-delay: 0s;">&lt; / &gt;</span>
+            <span data-depth="-12" class="float-chip absolute -right-4 sm:-right-8 top-20 px-3 py-1.5 rounded-full bg-[#F6F5F1]/90 dark:bg-[#161614]/90 hairline-all font-mono text-[11px] shadow-sm backdrop-blur-sm" style="animation-delay: .8s;">AI/ML</span>
+            <span data-depth="20" class="float-chip absolute -left-3 sm:-left-10 bottom-24 px-3 py-1.5 rounded-full bg-[#F6F5F1]/90 dark:bg-[#161614]/90 hairline-all font-mono text-[11px] text-[#1B7F5A] dark:text-[#28A777] shadow-sm backdrop-blur-sm" style="animation-delay: 1.6s;">SAP</span>
+            <span data-depth="-18" class="float-chip absolute -right-3 sm:-right-6 bottom-8 px-3 py-1.5 rounded-full bg-[#F6F5F1]/90 dark:bg-[#161614]/90 hairline-all font-mono text-[11px] shadow-sm backdrop-blur-sm" style="animation-delay: 2.4s;">FULL STACK</span>
+          </div>
         </div>
       </div>
 
-      <!-- Editorial Key Metrics Bar -->
+      <!-- Editorial Key Metrics Bar (count-up on scroll) -->
       <div class="mt-16 pt-8 hairline-t grid grid-cols-2 sm:grid-cols-4 gap-6">
-        <div>
+        <div class="reveal-up">
           <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">YOLOv8-s Val mAP@50</p>
-          <p class="font-serif text-3xl sm:text-4xl mt-1">0.895</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1"><span class="count" data-to="0.895" data-dec="3">0.895</span></p>
         </div>
-        <div>
+        <div class="reveal-up">
           <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Canonical Clinical Fields</p>
-          <p class="font-serif text-3xl sm:text-4xl mt-1">14 Classes</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1"><span class="count" data-to="14" data-dec="0">14</span> Classes</p>
         </div>
-        <div>
+        <div class="reveal-up">
           <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Pharma Dataset Scale</p>
-          <p class="font-serif text-3xl sm:text-4xl mt-1">78 Medicines</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1"><span class="count" data-to="78" data-dec="0">78</span> Medicines</p>
         </div>
-        <div>
+        <div class="reveal-up">
           <p class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890] uppercase">Literature Synthesis</p>
-          <p class="font-serif text-3xl sm:text-4xl mt-1">27 Studies</p>
+          <p class="font-serif text-3xl sm:text-4xl mt-1"><span class="count" data-to="27" data-dec="0">27</span> Studies</p>
         </div>
       </div>
     </section>
 
+    <!-- Tech ticker (built from the stack listed in Technical Capabilities) -->
+    <div class="hairline-t hairline-b py-4 marquee font-mono text-xs uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890]" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track">
+        <div class="marquee-group">
+          <span>YOLOv8-s</span><span class="text-[#D94E28]">●</span>
+          <span>Qwen2.5-VL</span><span class="text-[#D94E28]">●</span>
+          <span>PyTorch</span><span class="text-[#D94E28]">●</span>
+          <span>ResNet-18</span><span class="text-[#D94E28]">●</span>
+          <span>OpenCV</span><span class="text-[#D94E28]">●</span>
+          <span>Tesseract</span><span class="text-[#D94E28]">●</span>
+          <span>FastAPI</span><span class="text-[#D94E28]">●</span>
+          <span>Django</span><span class="text-[#D94E28]">●</span>
+          <span>Streamlit</span><span class="text-[#D94E28]">●</span>
+          <span>Gradio</span><span class="text-[#D94E28]">●</span>
+          <span>PostgreSQL</span><span class="text-[#D94E28]">●</span>
+          <span>MySQL</span><span class="text-[#D94E28]">●</span>
+          <span>Flutter</span><span class="text-[#D94E28]">●</span>
+          <span>SAP BTP</span><span class="text-[#D94E28]">●</span>
+          <span>SAP S/4HANA Finance</span><span class="text-[#D94E28]">●</span>
+          <span>Cisco</span><span class="text-[#D94E28]">●</span>
+          <span>Linux</span><span class="text-[#D94E28]">●</span>
+          <span>Docker</span><span class="text-[#D94E28]">●</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Flagship Interactive Demo: Medilingo Live Pipeline Simulator -->
-    <section id="simulator" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 hairline-t">
+    <section id="simulator" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
       <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <span class="font-mono text-xs uppercase tracking-widest text-[#D94E28]">01 / Interactive Architecture Lab</span>
@@ -332,8 +454,7 @@
       <div class="reveal-up surface-card rounded-2xl overflow-hidden shadow-sm">
         <!-- Simulator Top Control Bar -->
         <div class="px-5 py-4 hairline-b flex flex-wrap items-center justify-between gap-4 bg-[#F6F5F1]/60 dark:bg-[#0D0D0C]/60">
-          <!-- Stage Switcher Tabs -->
-          <div class="inline-flex p-1 rounded-xl hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C]" role="tablist">
+          <div class="inline-flex flex-wrap p-1 rounded-xl hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C]" role="tablist">
             <button onclick="setSimStage('raw')" id="tab-raw" class="sim-tab px-3.5 py-1.5 rounded-lg font-mono text-xs transition-all">
               1. Raw Scan
             </button>
@@ -345,7 +466,6 @@
             </button>
           </div>
 
-          <!-- Interactive Confidence Threshold Slider -->
           <div class="flex items-center gap-3">
             <label for="conf-slider" class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">
               CONF THRESHOLD: <span id="conf-value" class="text-[#D94E28] font-semibold">0.65</span>
@@ -356,15 +476,16 @@
 
         <!-- Simulator Split Workspace -->
         <div class="grid lg:grid-cols-12">
-          <!-- Left: Simulated Prescription Sheet & Interactive Bounding Boxes -->
+          <!-- Left: Prescription Sheet & Bounding Boxes -->
           <div class="lg:col-span-7 p-6 sm:p-8 hairline-b lg:border-b-0 lg:border-r border-[#DCD9D0] dark:border-[#272724] flex flex-col justify-between bg-[#FAF9F5] dark:bg-[#121210]">
             <div class="flex items-center justify-between text-[11px] font-mono text-[#5A5852] dark:text-[#9A9890] mb-4">
               <span>SAMPLE_RX_042.JPG (1280×960)</span>
-              <span id="detected-count-badge" class="px-2 py-0.5 rounded bg-[#1B7F5A]/15 text-[#1B7F5A] dark:text-[#28A777]">6 FIELDS DETECTED</span>
+              <span id="detected-count-badge" class="px-2 py-0.5 rounded bg-[#1B7F5A]/15 text-[#1B7F5A] dark:text-[#28A777]">7 / 9 FIELDS ACTIVE</span>
             </div>
 
-            <!-- Synthetic Realistic Clinical Prescription Canvas -->
             <div id="rx-sheet" class="relative w-full rounded-xl hairline-all bg-white dark:bg-[#1A1A18] p-5 sm:p-6 shadow-inner select-none overflow-hidden">
+              <div id="scanline" class="scanline"></div>
+
               <!-- Clinic Letterhead -->
               <div class="flex justify-between items-start pb-3 mb-4 border-b border-dashed border-neutral-300 dark:border-neutral-700">
                 <div>
@@ -379,17 +500,17 @@
                 <div class="relative p-1.5 rounded" data-field="name" data-conf="0.94">
                   <span class="text-[10px] font-mono text-neutral-400 block">Patient</span>
                   <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">Tariq Mahmood</span>
-                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-[#D94E28] text-white font-mono text-[9px] rounded">name 0.94</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-px bg-[#D94E28] text-white font-mono text-[9px] rounded">name 0.94</span>
                 </div>
                 <div class="relative p-1.5 rounded" data-field="age" data-conf="0.89">
                   <span class="text-[10px] font-mono text-neutral-400 block">Age / Sex</span>
                   <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">46 Y / M</span>
-                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-[#D94E28] text-white font-mono text-[9px] rounded">age 0.89</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-px bg-[#D94E28] text-white font-mono text-[9px] rounded">age 0.89</span>
                 </div>
                 <div class="relative p-1.5 rounded" data-field="bp" data-conf="0.72">
                   <span class="text-[10px] font-mono text-neutral-400 block">Vitals (BP)</span>
                   <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">135/85 mmHg</span>
-                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-0.2 bg-amber-600 text-white font-mono text-[9px] rounded">bp 0.72</span>
+                  <span class="bbox-tag hidden absolute -top-2.5 left-1 px-1.5 py-px bg-amber-600 text-white font-mono text-[9px] rounded">bp 0.72</span>
                 </div>
               </div>
 
@@ -411,13 +532,13 @@
                 </div>
 
                 <!-- Bilingual Urdu + English Dose Line -->
-                <div class="relative px-2.5 py-1.5 rounded flex items-center justify-between bg-neutral-50 dark:bg-neutral-900/60" data-field="medicine_dose" data-conf="0.83">
+                <div class="relative px-2.5 py-1.5 rounded flex flex-wrap items-center justify-between gap-1 bg-neutral-50 dark:bg-neutral-900/60" data-field="medicine_dose" data-conf="0.83">
                   <span class="font-mono text-xs text-neutral-600 dark:text-neutral-300">1 + 0 + 1 × 5 Days</span>
                   <span class="text-base text-neutral-800 dark:text-neutral-200 font-medium" dir="rtl">صبح و شام کھانے کے بعد</span>
                   <span class="bbox-tag hidden absolute -top-2.5 right-2 px-1.5 bg-purple-600 text-white font-mono text-[9px] rounded">dose (eng+urd) 0.83</span>
                 </div>
 
-                <!-- Medication Block 2 (Lower Confidence Field to demonstrate slider) -->
+                <!-- Medication Block 2 (Lower Confidence Fields to demonstrate slider) -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                   <div class="relative px-2 py-1 rounded" data-field="medicine_name_2" data-conf="0.58">
                     <span class="font-serif italic text-base text-neutral-800 dark:text-neutral-200">Cap. Risek 40mg</span>
@@ -431,7 +552,7 @@
               </div>
             </div>
 
-            <div class="mt-4 flex items-center justify-between text-xs text-[#5A5852] dark:text-[#9A9890]">
+            <div class="mt-4 flex flex-wrap gap-2 items-center justify-between text-xs text-[#5A5852] dark:text-[#9A9890]">
               <span>Tip: Lower threshold below <code class="font-mono text-[#D94E28]">0.55</code> to reveal low-confidence cursive crops.</span>
               <a href="https://github.com/AhmedShahbaz-IT/medilingo-prescription-ocr" target="_blank" rel="noopener noreferrer" class="font-mono text-[#D94E28] hover:underline">View Repo ↗</a>
             </div>
@@ -440,11 +561,11 @@
           <!-- Right: Live Structured Output Inspector -->
           <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between bg-[#ECEAE4]/50 dark:bg-[#161614]">
             <div>
-              <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center justify-between mb-3 gap-2">
                 <span id="inspector-title" class="font-mono text-xs uppercase tracking-wider text-[#D94E28]">
                   STAGE 2 • BOUNDING BOX TELEMETRY
                 </span>
-                <span class="font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">FP16 • T4 GPU</span>
+                <span class="font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890] shrink-0">FP16 • T4 GPU</span>
               </div>
 
               <pre id="sim-output" class="p-4 rounded-xl bg-[#111110] text-[#E6E4DD] font-mono text-xs leading-relaxed overflow-x-auto max-h-[310px] border border-[#272724]"></pre>
@@ -484,12 +605,10 @@
         </div>
       </div>
 
-      <!-- Bento Grid of Case Studies -->
+      <!-- Case Study Cards (grid on desktop, swipe slider on mobile) -->
       <div class="grid md:grid-cols-2 gap-6" id="projects-grid">
 
-        <!-- =====================================================================
-             PROJECT 01: MEDILINGO (FLAGSHIP FYP)
-             ===================================================================== -->
+        <!-- PROJECT 01: MEDILINGO (FLAGSHIP FYP) -->
         <article data-category="ai" onclick="openCaseStudy('medilingo')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="INSPECT">
           <div>
             <div class="flex items-center justify-between gap-3 mb-6">
@@ -508,17 +627,15 @@
             </p>
           </div>
 
-          <div class="mt-8 pt-5 hairline-t flex items-center justify-between">
+          <div class="mt-8 pt-5 hairline-t flex items-center justify-between gap-3">
             <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
               <span>YOLOv8-s</span> • <span>Qwen2.5-VL</span> • <span>FastAPI</span> • <span>Streamlit</span>
             </div>
-            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Case Study →</span>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform shrink-0">Case Study →</span>
           </div>
         </article>
 
-        <!-- =====================================================================
-             PROJECT 02: HANDWRITTEN MEDICINE CLASSIFICATION ENGINE
-             ===================================================================== -->
+        <!-- PROJECT 02: HANDWRITTEN MEDICINE CLASSIFICATION ENGINE -->
         <article data-category="ai" onclick="openCaseStudy('pharma')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="INSPECT">
           <div>
             <div class="flex items-center justify-between gap-3 mb-6">
@@ -537,18 +654,15 @@
             </p>
           </div>
 
-          <div class="mt-8 pt-5 hairline-t flex items-center justify-between">
+          <div class="mt-8 pt-5 hairline-t flex items-center justify-between gap-3">
             <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
               <span>PyTorch</span> • <span>ResNet-18</span> • <span>OpenCV</span> • <span>Gradio</span>
             </div>
-            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Case Study →</span>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform shrink-0">Case Study →</span>
           </div>
         </article>
 
-        <!-- =====================================================================
-             PROJECT 03: RAVINA INTERNATIONAL (COMMERCIAL B2B EXPORT PLATFORM)
-             Place your screenshot at: pic/Ravina.png
-             ===================================================================== -->
+        <!-- PROJECT 03: RAVINA INTERNATIONAL (COMMERCIAL B2B EXPORT PLATFORM) -->
         <article data-category="commercial" onclick="openCaseStudy('ravina')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="PREVIEW UI">
           <div>
             <div class="flex items-center justify-between gap-3 mb-5">
@@ -558,9 +672,8 @@
               <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">ravinainternational.com</span>
             </div>
 
-            <!-- Interactive Browser-Frame Interface Preview -->
-            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-xs group-hover:shadow-md transition-shadow">
-              <!-- Browser Top Chrome -->
+            <!-- Browser-Frame Interface Preview -->
+            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-sm group-hover:shadow-md transition-shadow">
               <div class="px-3 py-2 hairline-b flex items-center justify-between bg-[#ECEAE4]/80 dark:bg-[#1A1A18]">
                 <div class="flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-red-400/80"></span>
@@ -571,10 +684,10 @@
                 <span class="font-mono text-[9px] text-[#1B7F5A] dark:text-[#28A777]">LIVE</span>
               </div>
 
-              <!-- Active Commercial Screenshot Image (Drop file at pic/Ravina.png) -->
+              <!-- TODO: Yahan apni image ka path ya link paste karein (e.g. pic/Ravina.png ya https://...) -->
               <img src="pic/Ravina.png" alt="Ravina International Web Interface" class="site-screenshot group-hover:scale-[1.02] transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
 
-              <!-- Clean Path Fallback if pic/Ravina.png is not added yet -->
+              <!-- Fallback if the image path above is not added yet -->
               <div style="display: none; height: 220px;" class="p-5 flex-col items-center justify-center text-center bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-900 text-white">
                 <span class="font-mono text-[10px] uppercase tracking-widest text-amber-400 mb-1.5">Screenshot Slot Ready</span>
                 <p class="font-serif text-xl text-white">Ravina International Interface</p>
@@ -591,18 +704,15 @@
             </p>
           </div>
 
-          <div class="mt-6 pt-4 hairline-t flex items-center justify-between">
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between gap-3">
             <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
               <span>Responsive UI</span> • <span>B2B Catalog</span> • <span>Technical SEO</span>
             </div>
-            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Inspect UI →</span>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform shrink-0">Inspect UI →</span>
           </div>
         </article>
 
-        <!-- =====================================================================
-             PROJECT 04: MEDZORA SURGICAL (COMMERCIAL SURGICAL CATALOG & PORTAL)
-             Place your screenshot at: pic/Medzora.png
-             ===================================================================== -->
+        <!-- PROJECT 04: MEDZORA SURGICAL (COMMERCIAL SURGICAL CATALOG & PORTAL) -->
         <article data-category="commercial" onclick="openCaseStudy('medzora')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between" data-cursor="PREVIEW UI">
           <div>
             <div class="flex items-center justify-between gap-3 mb-5">
@@ -612,9 +722,8 @@
               <span class="font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">medzorasurgical.com</span>
             </div>
 
-            <!-- Interactive Browser-Frame Interface Preview -->
-            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-xs group-hover:shadow-md transition-shadow">
-              <!-- Browser Top Chrome -->
+            <!-- Browser-Frame Interface Preview -->
+            <div class="mb-5 rounded-xl overflow-hidden hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C] shadow-sm group-hover:shadow-md transition-shadow">
               <div class="px-3 py-2 hairline-b flex items-center justify-between bg-[#ECEAE4]/80 dark:bg-[#1A1A18]">
                 <div class="flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-red-400/80"></span>
@@ -625,10 +734,10 @@
                 <span class="font-mono text-[9px] text-[#1B7F5A] dark:text-[#28A777]">LIVE</span>
               </div>
 
-              <!-- Active Commercial Screenshot Image (Drop file at pic/Medzora.png) -->
+              <!-- TODO: Yahan apni image ka path ya link paste karein (e.g. pic/Medzora.png ya https://...) -->
               <img src="pic/Medzora.png" alt="Medzora Surgical Web Interface" class="site-screenshot group-hover:scale-[1.02] transition-transform duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
 
-              <!-- Clean Path Fallback if pic/Medzora.png is not added yet -->
+              <!-- Fallback if the image path above is not added yet -->
               <div style="display: none; height: 220px;" class="p-5 flex-col items-center justify-center text-center bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white">
                 <span class="font-mono text-[10px] uppercase tracking-widest text-teal-300 mb-1.5">Screenshot Slot Ready</span>
                 <p class="font-serif text-xl text-white">Medzora Surgical Interface</p>
@@ -645,21 +754,19 @@
             </p>
           </div>
 
-          <div class="mt-6 pt-4 hairline-t flex items-center justify-between">
+          <div class="mt-6 pt-4 hairline-t flex items-center justify-between gap-3">
             <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-[#5A5852] dark:text-[#9A9890]">
               <span>MedTech Catalog</span> • <span>SKU Filtering</span> • <span>Export Portal</span>
             </div>
-            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform">Inspect UI →</span>
+            <span class="font-mono text-xs font-semibold group-hover:translate-x-1 transition-transform shrink-0">Inspect UI →</span>
           </div>
         </article>
 
-        <!-- =====================================================================
-             PROJECT 05: PRISMA SYSTEMATIC LITERATURE REVIEW
-             ===================================================================== -->
+        <!-- PROJECT 05: PRISMA SYSTEMATIC LITERATURE REVIEW -->
         <article data-category="research" onclick="openCaseStudy('slr')" class="project-card reveal-up surface-card rounded-2xl p-7 sm:p-8 cursor-pointer group flex flex-col justify-between md:col-span-2" data-cursor="INSPECT">
           <div class="grid md:grid-cols-12 gap-6 items-center">
             <div class="md:col-span-8">
-              <div class="flex items-center gap-3 mb-4">
+              <div class="flex flex-wrap items-center gap-3 mb-4">
                 <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-black/5 dark:bg-white/10 font-medium">
                   RESEARCH SYNTHESIS • PRISMA METHODOLOGY
                 </span>
@@ -717,6 +824,9 @@
         ===================================================================== -->
 
       </div>
+
+      <!-- Slider dots (mobile swipe indicator) -->
+      <div id="work-dots" class="md:hidden flex justify-center gap-2 mt-5"></div>
     </section>
 
     <!-- Capabilities, Enterprise & Credentials Matrix -->
@@ -726,43 +836,43 @@
         <h2 class="font-serif text-4xl sm:text-5xl mt-2">Technical Capabilities</h2>
       </div>
 
-      <div class="grid md:grid-cols-3 gap-6 reveal-up">
-        <div class="surface-card rounded-2xl p-6 sm:p-7">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="reveal-up surface-card rounded-2xl p-6 sm:p-7">
           <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">01 / Vision & Language AI</p>
           <h3 class="font-serif text-2xl mb-4">Model Training & Inference</h3>
           <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
-            <li class="flex justify-between"><span>PyTorch & YOLOv8</span><span class="text-[#111110] dark:text-white">Detection</span></li>
-            <li class="flex justify-between"><span>Qwen2.5-VL / HF</span><span class="text-[#111110] dark:text-white">VLM OCR</span></li>
-            <li class="flex justify-between"><span>OpenCV & Tesseract</span><span class="text-[#111110] dark:text-white">Pipelines</span></li>
-            <li class="flex justify-between"><span>Scikit-Learn / Pandas</span><span class="text-[#111110] dark:text-white">Analytics</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>PyTorch & YOLOv8</span><span class="text-[#111110] dark:text-white">Detection</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Qwen2.5-VL / HF</span><span class="text-[#111110] dark:text-white">VLM OCR</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>OpenCV & Tesseract</span><span class="text-[#111110] dark:text-white">Pipelines</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Scikit-Learn / Pandas</span><span class="text-[#111110] dark:text-white">Analytics</span></li>
           </ul>
         </div>
 
-        <div class="surface-card rounded-2xl p-6 sm:p-7">
+        <div class="reveal-up surface-card rounded-2xl p-6 sm:p-7">
           <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">02 / Backend & Cross-Platform</p>
           <h3 class="font-serif text-2xl mb-4">Application Architecture</h3>
           <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
-            <li class="flex justify-between"><span>Python / FastAPI / Django</span><span class="text-[#111110] dark:text-white">APIs</span></li>
-            <li class="flex justify-between"><span>PostgreSQL & MySQL</span><span class="text-[#111110] dark:text-white">ACID SQL</span></li>
-            <li class="flex justify-between"><span>Flutter & Dart</span><span class="text-[#111110] dark:text-white">Mobile/Web</span></li>
-            <li class="flex justify-between"><span>Streamlit & Gradio</span><span class="text-[#111110] dark:text-white">ML Apps</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Python / FastAPI / Django</span><span class="text-[#111110] dark:text-white">APIs</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>PostgreSQL & MySQL</span><span class="text-[#111110] dark:text-white">ACID SQL</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Flutter & Dart</span><span class="text-[#111110] dark:text-white">Mobile/Web</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Streamlit & Gradio</span><span class="text-[#111110] dark:text-white">ML Apps</span></li>
           </ul>
         </div>
 
-        <div class="surface-card rounded-2xl p-6 sm:p-7">
+        <div class="reveal-up surface-card rounded-2xl p-6 sm:p-7">
           <p class="font-mono text-xs text-[#D94E28] uppercase mb-3">03 / Enterprise & Cloud</p>
           <h3 class="font-serif text-2xl mb-4">ERP, Linux & Security</h3>
           <ul class="space-y-2.5 text-sm text-[#5A5852] dark:text-[#9A9890] font-mono">
-            <li class="flex justify-between"><span>SAP BTP Administration</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
-            <li class="flex justify-between"><span>SAP S/4HANA Finance</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
-            <li class="flex justify-between"><span>Cisco Net & Security</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
-            <li class="flex justify-between"><span>Linux & Docker</span><span class="text-[#111110] dark:text-white">Deployment</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>SAP BTP Administration</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>SAP S/4HANA Finance</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Cisco Net & Security</span><span class="text-[#1B7F5A] dark:text-[#28A777]">Certified</span></li>
+            <li class="cap-row flex justify-between gap-3"><span>Linux & Docker</span><span class="text-[#111110] dark:text-white">Deployment</span></li>
           </ul>
         </div>
       </div>
 
       <!-- Education & Exhibition Strip -->
-      <div class="reveal-up mt-6 surface-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="reveal-up edu-card mt-6 surface-card rounded-2xl p-6 sm:p-8 pl-7 sm:pl-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <span class="font-mono text-xs text-[#1B7F5A] dark:text-[#28A777] uppercase">Academic Milestone</span>
           <h3 class="font-serif text-2xl sm:text-3xl mt-1">BS in Information Technology — University of Management & Technology (UMT)</h3>
@@ -771,10 +881,44 @@
           </p>
         </div>
         <div class="shrink-0 font-mono text-xs px-4 py-2.5 rounded-xl hairline-all bg-[#F6F5F1] dark:bg-[#0D0D0C]">
-        <div class="md:col-span-4 flex flex-col gap-3">
+          CLASS OF 2026
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 hairline-t">
+      <div class="reveal-up mb-12">
+        <span class="font-mono text-xs uppercase tracking-widest text-[#D94E28]">04 / Contact</span>
+        <h2 class="font-serif text-4xl sm:text-5xl mt-2">Contact</h2>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-8">
+        <!-- Info rows -->
+        <div class="md:col-span-7 space-y-3">
+          <div class="reveal-up surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase text-[#5A5852] dark:text-[#9A9890]">Email</span>
+            <a href="mailto:ahmadshahbaz4819@gmail.com" class="font-mono text-sm hover:text-[#D94E28] transition-colors break-all" data-cursor="MAIL">ahmadshahbaz4819@gmail.com</a>
+          </div>
+          <div class="reveal-up surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase text-[#5A5852] dark:text-[#9A9890]">Phone</span>
+            <a href="tel:+923362564463" class="font-mono text-sm hover:text-[#D94E28] transition-colors" data-cursor="CALL">+92 336 2564463</a>
+          </div>
+          <div class="reveal-up surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase text-[#5A5852] dark:text-[#9A9890]">Location</span>
+            <span class="font-mono text-sm">SIALKOT, PK • GLOBAL / GCC / REMOTE</span>
+          </div>
+          <div class="reveal-up surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase text-[#5A5852] dark:text-[#9A9890]">Role</span>
+            <span class="font-mono text-sm">AI/ML &amp; Software Engineer</span>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="reveal-up md:col-span-5 flex flex-col gap-3">
           <!-- Primary Email Copy + Mailto Row -->
           <div class="flex gap-2">
-            <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="flex-1 px-4 py-3.5 rounded-xl bg-[#D94E28] text-white font-mono text-xs font-semibold hover:opacity-90 transition-opacity flex items-center justify-between" data-cursor="COPY">
+            <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="flex-1 px-4 py-3.5 rounded-xl bg-[#D94E28] text-white font-mono text-xs font-semibold hover:opacity-90 transition-opacity flex items-center justify-between min-w-0" data-cursor="COPY">
               <span id="email-display" class="truncate">ahmadshahbaz4819@gmail.com</span>
               <span class="ml-2 shrink-0">COPY ⎘</span>
             </button>
@@ -805,8 +949,10 @@
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="mt-16 pt-6 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">
+    <footer class="max-w-6xl mx-auto px-5 sm:px-8 pb-10">
+      <div class="pt-6 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-[#5A5852] dark:text-[#9A9890]">
         <span>© 2026 AHMED SHAHBAZ — Portfolio</span>
         <span>PRESS <kbd class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">⌘K</kbd> OR <kbd class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">CTRL+K</kbd> FOR QUICK NAVIGATION</span>
       </div>
@@ -814,12 +960,27 @@
 
   </main>
 
+  <!-- Floating Quick-Contact -->
+  <div id="fab" class="fixed bottom-5 right-5 z-40">
+    <div id="fab-panel" class="absolute bottom-16 right-0 w-64 rounded-2xl bg-[#F6F5F1] dark:bg-[#161614] hairline-all shadow-2xl p-3 font-mono text-xs">
+      <p class="px-2 pb-2 mb-2 hairline-b uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890]">Contact</p>
+      <button onclick="copyText('ahmadshahbaz4819@gmail.com', 'Email')" class="w-full text-left px-2.5 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white transition-colors flex justify-between"><span>Copy Email</span><span>⎘</span></button>
+      <a href="tel:+923362564463" class="block px-2.5 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white transition-colors flex justify-between"><span>0336-2564463</span><span>☎</span></a>
+      <a href="https://github.com/AhmedShahbaz-IT" target="_blank" rel="noopener noreferrer" class="block px-2.5 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white transition-colors">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/ahmed-shahbaz-2b22a0418" target="_blank" rel="noopener noreferrer" class="block px-2.5 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white transition-colors">LinkedIn ↗</a>
+    </div>
+    <button id="fab-btn" aria-label="Open quick contact" class="relative w-13 h-13 w-[52px] h-[52px] rounded-full bg-[#D94E28] text-white flex items-center justify-center shadow-lg hover:scale-105 transition-transform" data-cursor="CONTACT">
+      <span class="fab-ping absolute inset-0 rounded-full bg-[#D94E28] opacity-40"></span>
+      <svg class="relative w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    </button>
+  </div>
+
   <!-- Slide-Over Case Study Drawer -->
-  <div id="case-drawer-backdrop" onclick="closeCaseStudy()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
-  <aside id="case-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[#F6F5F1] dark:bg-[#0D0D0C] hairline-all z-50 transform translate-x-full transition-transform duration-400 ease-out overflow-y-auto p-6 sm:p-10 shadow-2xl">
+  <div id="case-drawer-backdrop" onclick="closeCaseStudy()" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"></div>
+  <aside id="case-drawer" aria-hidden="true" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[#F6F5F1] dark:bg-[#0D0D0C] hairline-all z-50 overflow-y-auto overscroll-contain p-6 sm:p-10 shadow-2xl">
     <div class="flex items-center justify-between pb-5 hairline-b">
       <span id="drawer-tag" class="font-mono text-xs uppercase text-[#D94E28]">CASE STUDY</span>
-      <button onclick="closeCaseStudy()" class="px-3 py-1.5 rounded-lg hairline-all font-mono text-xs hover:border-[#D94E28]">
+      <button id="drawer-close" onclick="closeCaseStudy()" class="px-3 py-1.5 rounded-lg hairline-all font-mono text-xs hover:border-[#D94E28]">
         ESC / CLOSE ✕
       </button>
     </div>
@@ -828,26 +989,26 @@
   </aside>
 
   <!-- Quick Command Palette Modal (Ctrl+K / Cmd+K) -->
-  <div id="cmd-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-start justify-center pt-24 px-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#F6F5F1] dark:bg-[#161614] hairline-all shadow-2xl overflow-hidden">
+  <div id="cmd-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center pt-24 px-4" onclick="if(event.target===this)toggleCmdModal(false)">
+    <div id="cmd-panel" class="w-full max-w-lg rounded-2xl bg-[#F6F5F1] dark:bg-[#161614] hairline-all shadow-2xl overflow-hidden">
       <div class="px-4 py-3 hairline-b flex items-center justify-between">
         <input id="cmd-input" type="text" placeholder="Type a command or jump to section..." class="w-full bg-transparent text-sm font-mono focus:outline-none" />
         <button onclick="toggleCmdModal(false)" class="font-mono text-xs text-[#5A5852]">ESC</button>
       </div>
       <div id="cmd-list" class="p-2 max-h-72 overflow-y-auto divide-y divide-black/5 dark:divide-white/5 font-mono text-xs">
-        <button onclick="runCmd('simulator')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+        <button onclick="runCmd('simulator')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between gap-3">
           <span>Launch Medilingo Live Pipeline Simulator</span><span>#simulator</span>
         </button>
-        <button onclick="runCmd('work')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+        <button onclick="runCmd('work')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between gap-3">
           <span>Inspect Selected Engineering Case Studies</span><span>#work</span>
         </button>
-        <button onclick="runCmd('copy-email')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+        <button onclick="runCmd('copy-email')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between gap-3">
           <span>Copy Email (ahmadshahbaz4819@gmail.com)</span><span>ACTION</span>
         </button>
-        <button onclick="runCmd('copy-phone')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+        <button onclick="runCmd('copy-phone')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between gap-3">
           <span>Copy Phone (03362564463)</span><span>ACTION</span>
         </button>
-        <button onclick="runCmd('theme')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between">
+        <button onclick="runCmd('theme')" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-[#D94E28] hover:text-white flex justify-between gap-3">
           <span>Switch Daylight / Studio Obsidian Theme</span><span>THEME</span>
         </button>
       </div>
@@ -855,43 +1016,77 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs shadow-xl transform translate-y-20 opacity-0 transition-all duration-300">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-3 rounded-xl bg-[#111110] dark:bg-[#F2F0EA] text-[#F6F5F1] dark:text-[#0D0D0C] font-mono text-xs shadow-xl translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-[92vw] text-center">
     Email copied to clipboard
   </div>
 
   <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
     // =========================================================
     // 1. THEME MANAGEMENT (Editorial Daylight vs Studio Obsidian)
     // =========================================================
     const htmlEl = document.documentElement;
-    const themeBtn = document.getElementById('theme-toggle');
-    const iconSun = document.getElementById('icon-sun');
-    const iconMoon = document.getElementById('icon-moon');
+    const iconSun = $('#icon-sun');
+    const iconMoon = $('#icon-moon');
 
     function applyTheme(isDark) {
-      if (isDark) {
-        htmlEl.classList.add('dark');
-        iconSun.classList.remove('hidden');
-        iconMoon.classList.add('hidden');
-      } else {
-        htmlEl.classList.remove('dark');
-        iconSun.classList.add('hidden');
-        iconMoon.classList.remove('hidden');
-      }
-      localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+      htmlEl.classList.toggle('dark', isDark);
+      iconSun.classList.toggle('hidden', !isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+      try { localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light'); } catch (e) {}
     }
-
-    const savedTheme = localStorage.getItem('portfolio-theme');
+    function toggleTheme() {
+      const next = !htmlEl.classList.contains('dark');
+      if (document.startViewTransition && !reduceMotion) document.startViewTransition(() => applyTheme(next));
+      else applyTheme(next);
+    }
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('portfolio-theme'); } catch (e) {}
     applyTheme(savedTheme === 'dark');
-
-    themeBtn.addEventListener('click', () => {
-      applyTheme(!htmlEl.classList.contains('dark'));
-    });
+    $('#theme-toggle').addEventListener('click', toggleTheme);
 
     // =========================================================
-    // 2. AMBIENT KINETIC DOT-GRID CANVAS (Mouse-Reactive)
+    // 2. HEADER: scroll progress, shadow, mobile menu, active link
     // =========================================================
-    const canvas = document.getElementById('kinetic-canvas');
+    const header = $('#site-header');
+    const progress = $('#scroll-progress');
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      header.classList.toggle('scrolled', window.scrollY > 8);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const menuBtn = $('#menu-toggle');
+    const mobileMenu = $('#mobile-menu');
+    function setMenu(open) {
+      mobileMenu.classList.toggle('open', open);
+      menuBtn.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    }
+    menuBtn.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
+    $$('#mobile-menu a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    window.addEventListener('resize', () => { if (window.innerWidth >= 768) setMenu(false); });
+
+    const navLinks = $$('.nav-link');
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['simulator', 'work', 'capabilities', 'contact'].forEach((id) => sectionObserver.observe(document.getElementById(id)));
+
+    // =========================================================
+    // 3. AMBIENT KINETIC DOT-GRID CANVAS (Mouse-Reactive)
+    // =========================================================
+    const canvas = $('#kinetic-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
     const mouse = { x: -1000, y: -1000 };
@@ -899,152 +1094,251 @@
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      if (reduceMotion) drawKineticGrid(true);
     }
     window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
 
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-
-    function drawKineticGrid() {
+    function drawKineticGrid(once) {
       ctx.clearRect(0, 0, width, height);
       const isDark = htmlEl.classList.contains('dark');
       const spacing = 36;
       const radius = 140;
+      const idle = isDark ? 'rgba(242, 240, 234, 0.14)' : 'rgba(17, 17, 16, 0.14)';
 
       for (let x = 20; x < width; x += spacing) {
         for (let y = 20; y < height; y += spacing) {
           const dx = mouse.x - x;
           const dy = mouse.y - y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          let drawX = x;
-          let drawY = y;
-          let dotSize = 1.1;
+          let drawX = x, drawY = y, dotSize = 1.1;
 
-          if (dist < radius) {
+          if (dist < radius && dist > 0) {
             const force = (1 - dist / radius) * 6;
             drawX -= (dx / dist) * force;
             drawY -= (dy / dist) * force;
             dotSize = 1.1 + (1 - dist / radius) * 1.4;
             ctx.fillStyle = '#D94E28';
           } else {
-            ctx.fillStyle = isDark ? 'rgba(242, 240, 234, 0.14)' : 'rgba(17, 17, 16, 0.14)';
+            ctx.fillStyle = idle;
           }
-
           ctx.beginPath();
           ctx.arc(drawX, drawY, dotSize, 0, Math.PI * 2);
           ctx.fill();
         }
       }
-      requestAnimationFrame(drawKineticGrid);
+      if (once !== true && !reduceMotion) requestAnimationFrame(drawKineticGrid);
     }
-    drawKineticGrid();
+    resizeCanvas();
+    if (!reduceMotion) drawKineticGrid();
 
     // =========================================================
-    // 3. CUSTOM MAGNETIC CURSOR FOLLOWER
+    // 4. CUSTOM MAGNETIC CURSOR FOLLOWER
     // =========================================================
-    const cursorFollower = document.getElementById('cursor-follower');
-    const cursorLabel = document.getElementById('cursor-label');
+    const cursorFollower = $('#cursor-follower');
+    const cursorLabel = $('#cursor-label');
     let curX = 0, curY = 0, targetX = 0, targetY = 0;
 
-    window.addEventListener('mousemove', (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      cursorFollower.style.opacity = '1';
-    });
-
-    function animateCursor() {
-      curX += (targetX - curX) * 0.22;
-      curY += (targetY - curY) * 0.22;
-      cursorFollower.style.left = curX + 'px';
-      cursorFollower.style.top = curY + 'px';
-      requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
-
-    document.querySelectorAll('[data-cursor]').forEach((el) => {
-      el.addEventListener('mouseenter', () => {
-        const label = el.getAttribute('data-cursor');
-        cursorFollower.style.width = '76px';
-        cursorFollower.style.height = '28px';
-        cursorLabel.textContent = label;
-        cursorLabel.classList.remove('hidden');
+    if (finePointer) {
+      window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX; targetY = e.clientY;
+        cursorFollower.style.opacity = '1';
       });
-      el.addEventListener('mouseleave', () => {
-        cursorFollower.style.width = '12px';
-        cursorFollower.style.height = '12px';
-        cursorLabel.classList.add('hidden');
-      });
-    });
+      document.addEventListener('mouseleave', () => { cursorFollower.style.opacity = '0'; });
+      (function animateCursor() {
+        curX += (targetX - curX) * 0.22;
+        curY += (targetY - curY) * 0.22;
+        cursorFollower.style.left = curX + 'px';
+        cursorFollower.style.top = curY + 'px';
+        requestAnimationFrame(animateCursor);
+      })();
 
-    // =========================================================
-    // 4. SCROLL REVEAL OBSERVER
-    // =========================================================
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
+      let cursorOwner = null;
+      document.addEventListener('pointerover', (e) => {
+        const t = e.target.closest ? e.target.closest('[data-cursor]') : null;
+        if (t === cursorOwner) return;
+        cursorOwner = t;
+        if (t) {
+          const label = t.getAttribute('data-cursor');
+          cursorFollower.style.width = Math.max(76, label.length * 9 + 24) + 'px';
+          cursorFollower.style.height = '28px';
+          cursorLabel.textContent = label;
+          cursorLabel.classList.remove('hidden');
+        } else {
+          cursorFollower.style.width = '12px';
+          cursorFollower.style.height = '12px';
+          cursorLabel.classList.add('hidden');
         }
       });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
+    }
 
     // =========================================================
-    // 5. MEDILINGO INTERACTIVE PIPELINE SIMULATOR
+    // 5. SCROLL REVEAL (staggered) + COUNT-UP NUMBERS
+    // =========================================================
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const sibs = [...el.parentElement.children].filter((c) => c.classList.contains('reveal-up'));
+        const i = Math.max(0, sibs.indexOf(el));
+        el.style.transitionDelay = (i * 90) + 'ms';
+        el.classList.add('is-visible');
+        setTimeout(() => { el.style.transitionDelay = ''; }, 1000 + i * 90);
+        revealObserver.unobserve(el);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    $$('.reveal-up').forEach((el) => revealObserver.observe(el));
+
+    function runCount(el) {
+      const to = parseFloat(el.dataset.to);
+      const dec = parseInt(el.dataset.dec || '0', 10);
+      const dur = 1500;
+      const t0 = performance.now();
+      (function step(t) {
+        const p = Math.min(1, (t - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = (to * eased).toFixed(dec);
+        if (p < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec);
+      })(t0);
+    }
+    if (!reduceMotion) {
+      const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) { runCount(entry.target); countObserver.unobserve(entry.target); }
+        });
+      }, { threshold: 0.6 });
+      $$('.count').forEach((el) => {
+        el.textContent = (0).toFixed(parseInt(el.dataset.dec || '0', 10));
+        countObserver.observe(el);
+      });
+    }
+
+    // Marquee: clone the group for a seamless loop
+    (function () {
+      const track = $('#marquee-track');
+      const group = track.firstElementChild;
+      const clone = group.cloneNode(true);
+      track.appendChild(clone);
+    })();
+
+    // =========================================================
+    // 6. MAGNETIC BUTTONS, CARD TILT, HERO PARALLAX
+    // =========================================================
+    if (finePointer && !reduceMotion) {
+      $$('.magnetic-btn').forEach((b) => {
+        b.addEventListener('pointermove', (e) => {
+          const r = b.getBoundingClientRect();
+          b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.25}px, ${(e.clientY - r.top - r.height / 2) * 0.35}px)`;
+        });
+        b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+      });
+
+      $$('.project-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          card.style.transform = `perspective(1000px) rotateX(${(0.5 - py) * 5}deg) rotateY(${(px - 0.5) * 6}deg) translateY(-4px)`;
+          card.style.setProperty('--mx', (px * 100) + '%');
+          card.style.setProperty('--my', (py * 100) + '%');
+        });
+        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+      });
+
+      const heroSection = $('#home');
+      const floaters = $$('[data-depth]');
+      heroSection.addEventListener('pointermove', (e) => {
+        const r = heroSection.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        floaters.forEach((el) => {
+          const d = parseFloat(el.dataset.depth);
+          el.style.translate = `${nx * d}px ${ny * d}px`;
+        });
+      });
+      heroSection.addEventListener('pointerleave', () => floaters.forEach((el) => { el.style.translate = ''; }));
+    }
+
+    // Profile image: show initials when no image path is set / fails to load
+    (function () {
+      const img = $('#profile-img');
+      const mono = $('#profile-mono');
+      const showMono = () => { img.classList.add('hidden'); mono.classList.remove('hidden'); };
+      if (img.getAttribute('src')) img.addEventListener('error', showMono);
+      else showMono();
+    })();
+
+    // =========================================================
+    // 7. MEDILINGO INTERACTIVE PIPELINE SIMULATOR
     // =========================================================
     let currentSimStage = 'yolo';
     let currentConf = 0.65;
+    let prevActive = new Set();
 
-    const confSlider = document.getElementById('conf-slider');
-    const confValueLabel = document.getElementById('conf-value');
-    const simOutput = document.getElementById('sim-output');
-    const inspectorTitle = document.getElementById('inspector-title');
-    const detectedCountBadge = document.getElementById('detected-count-badge');
+    const confSlider = $('#conf-slider');
+    const confValueLabel = $('#conf-value');
+    const simOutput = $('#sim-output');
+    const inspectorTitle = $('#inspector-title');
+    const detectedCountBadge = $('#detected-count-badge');
+    const scanline = $('#scanline');
+    const ACTIVE_TAB = ['bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]'];
 
     function setSimStage(stage) {
       currentSimStage = stage;
-      document.querySelectorAll('.sim-tab').forEach((btn) => {
-        btn.classList.remove('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
-      });
-      const activeTab = document.getElementById('tab-' + stage);
-      activeTab.classList.add('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
-      updateSimulator();
+      $$('.sim-tab').forEach((btn) => btn.classList.remove(...ACTIVE_TAB));
+      $('#tab-' + stage).classList.add(...ACTIVE_TAB);
+      prevActive = new Set();
+      updateSimulator(true);
     }
 
     confSlider.addEventListener('input', (e) => {
       currentConf = parseFloat(e.target.value);
       confValueLabel.textContent = currentConf.toFixed(2);
-      updateSimulator();
+      updateSimulator(false);
     });
 
-    function updateSimulator() {
-      const fields = document.querySelectorAll('#rx-sheet [data-field]');
+    function updateSimulator(stageChanged) {
+      const fields = $$('#rx-sheet [data-field]');
       const activeDetections = [];
+      const nowActive = new Set();
 
       fields.forEach((el) => {
         const fieldName = el.getAttribute('data-field');
         const conf = parseFloat(el.getAttribute('data-conf'));
-        const tag = el.querySelector('.bbox-tag');
+        const tag = $('.bbox-tag', el);
         const passes = conf >= currentConf;
 
-        // Reset styles
         el.style.outline = 'none';
         el.style.backgroundColor = '';
         if (tag) tag.classList.add('hidden');
 
         if (passes) {
           activeDetections.push({ field: fieldName, confidence: conf });
+          nowActive.add(fieldName);
           if (currentSimStage === 'yolo' || currentSimStage === 'vlm') {
             el.style.outline = conf >= 0.8 ? '1.5px solid #D94E28' : '1.5px dashed #D97706';
             if (tag && currentSimStage === 'yolo') tag.classList.remove('hidden');
+            if (!prevActive.has(fieldName) && !reduceMotion) {
+              el.classList.remove('yolo-box');
+              void el.offsetWidth;
+              el.classList.add('yolo-box');
+            }
           }
         }
       });
+      prevActive = nowActive;
 
       detectedCountBadge.textContent = `${activeDetections.length} / ${fields.length} FIELDS ACTIVE`;
+
+      if (stageChanged && !reduceMotion) {
+        scanline.classList.remove('run');
+        void scanline.offsetWidth;
+        if (currentSimStage !== 'raw') scanline.classList.add('run');
+        simOutput.classList.remove('flash');
+        void simOutput.offsetWidth;
+        simOutput.classList.add('flash');
+      }
 
       if (currentSimStage === 'raw') {
         inspectorTitle.textContent = 'STAGE 1 • INPUT PREPROCESSING';
@@ -1099,34 +1393,75 @@
         }, null, 2);
       }
     }
-    updateSimulator();
+    updateSimulator(false);
 
     // =========================================================
-    // 6. PROJECT CATEGORY FILTERING
+    // 8. PROJECT FILTERING + MOBILE SWIPE SLIDER DOTS
     // =========================================================
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
+    const projectsGrid = $('#projects-grid');
+    const dotsBox = $('#work-dots');
+    const FILTER_ACTIVE = ['bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]'];
+
+    function visibleCards() {
+      return $$('.project-card', projectsGrid).filter((c) => c.style.display !== 'none');
+    }
+    function updateDots() {
+      const cards = visibleCards();
+      const mid = projectsGrid.scrollLeft + projectsGrid.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      cards.forEach((c, i) => {
+        const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      [...dotsBox.children].forEach((d, i) => d.classList.toggle('active', i === best));
+    }
+    function buildDots() {
+      const cards = visibleCards();
+      dotsBox.innerHTML = '';
+      cards.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.className = 'dot';
+        b.setAttribute('aria-label', 'Slide ' + (i + 1));
+        b.addEventListener('click', () => c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
+        dotsBox.appendChild(b);
+      });
+      projectsGrid.scrollLeft = 0;
+      updateDots();
+    }
+    projectsGrid.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
+    window.addEventListener('resize', updateDots);
+
+    $$('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach((b) => {
-          b.classList.remove('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
-          b.classList.add('hairline-all');
-        });
-        btn.classList.add('bg-[#111110]', 'text-white', 'dark:bg-[#F2F0EA]', 'dark:text-[#0D0D0C]');
+        $$('.filter-btn').forEach((b) => { b.classList.remove(...FILTER_ACTIVE); b.classList.add('hairline-all'); });
+        btn.classList.add(...FILTER_ACTIVE);
         btn.classList.remove('hairline-all');
 
         const filter = btn.getAttribute('data-filter');
-        document.querySelectorAll('.project-card').forEach((card) => {
-          const cat = card.getAttribute('data-category');
-          if (filter === 'all' || cat === filter) {
+        let i = 0;
+        $$('.project-card').forEach((card) => {
+          const show = filter === 'all' || card.getAttribute('data-category') === filter;
+          if (show) {
             card.style.display = 'flex';
+            card.classList.add('is-visible');
+            if (!reduceMotion) {
+              card.animate(
+                [{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+                { duration: 550, delay: i * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }
+              );
+            }
+            i++;
           } else {
             card.style.display = 'none';
           }
         });
+        buildDots();
       });
     });
+    buildDots();
 
     // =========================================================
-    // 7. SLIDE-OVER ARCHITECTURAL CASE STUDY DRAWER
+    // 9. SLIDE-OVER ARCHITECTURAL CASE STUDY DRAWER
     //    (Add new project details here whenever adding a card)
     // =========================================================
     const caseStudies = {
@@ -1173,6 +1508,7 @@
               <span>RAVINA INTERNATIONAL • INTERFACE</span>
               <span>ravinainternational.com</span>
             </div>
+            <!-- TODO: Yahan apni image ka path ya link paste karein (e.g. pic/Ravina.png ya https://...) -->
             <img src="pic/Ravina.png" alt="Ravina International Web Interface" class="drawer-screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div style="display: none; height: 180px;" class="rounded-lg bg-white/5 border border-white/10 flex-col items-center justify-center text-center p-4">
               <span class="font-mono text-[10px] text-amber-400 uppercase">Place Screenshot At</span>
@@ -1199,6 +1535,7 @@
               <span>MEDZORA SURGICAL • INTERFACE</span>
               <span>medzorasurgical.com</span>
             </div>
+            <!-- TODO: Yahan apni image ka path ya link paste karein (e.g. pic/Medzora.png ya https://...) -->
             <img src="pic/Medzora.png" alt="Medzora Surgical Web Interface" class="drawer-screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
             <div style="display: none; height: 180px;" class="rounded-lg bg-white/5 border border-white/10 flex-col items-center justify-center text-center p-4">
               <span class="font-mono text-[10px] text-teal-300 uppercase">Place Screenshot At</span>
@@ -1241,14 +1578,16 @@
       */
     };
 
-    const drawer = document.getElementById('case-drawer');
-    const drawerBackdrop = document.getElementById('case-drawer-backdrop');
-    const drawerTag = document.getElementById('drawer-tag');
-    const drawerContent = document.getElementById('drawer-content');
+    const drawer = $('#case-drawer');
+    const drawerBackdrop = $('#case-drawer-backdrop');
+    const drawerTag = $('#drawer-tag');
+    const drawerContent = $('#drawer-content');
+    let lastFocus = null;
 
     function openCaseStudy(key) {
       const data = caseStudies[key];
       if (!data) return;
+      lastFocus = document.activeElement;
 
       drawerTag.textContent = data.tag;
       drawerContent.innerHTML = `
@@ -1256,7 +1595,7 @@
         <div class="flex flex-wrap gap-2">
           ${data.metrics.map(m => `<span class="px-3 py-1 rounded-full hairline-all font-mono text-xs text-[#1B7F5A] dark:text-[#28A777]">${m}</span>`).join('')}
         </div>
-        ${data.previewHtml ? data.previewHtml : ''}
+        ${data.previewHtml ? `<div>${data.previewHtml}</div>` : ''}
         <div>
           <h4 class="font-mono text-xs uppercase tracking-wider text-[#5A5852] dark:text-[#9A9890] mb-2">Problem Statement</h4>
           <p class="text-sm leading-relaxed">${data.problem}</p>
@@ -1278,41 +1617,85 @@
           </a>
         </div>
       `;
+      [...drawerContent.children].forEach((c, i) => c.style.setProperty('--i', i));
+      drawer.scrollTop = 0;
 
-      drawerBackdrop.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        drawerBackdrop.classList.remove('opacity-0');
-        drawer.classList.remove('translate-x-full');
-      });
+      drawerBackdrop.classList.add('open');
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => $('#drawer-close').focus({ preventScroll: true }), 50);
     }
 
     function closeCaseStudy() {
-      drawer.classList.add('translate-x-full');
-      drawerBackdrop.classList.add('opacity-0');
-      setTimeout(() => drawerBackdrop.classList.add('hidden'), 320);
+      if (!drawer.classList.contains('open')) return;
+      drawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
 
+    // Swipe right to close (touch)
+    (function () {
+      let sx = 0, sy = 0, dx = 0, dragging = false;
+      drawer.addEventListener('touchstart', (e) => {
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; dragging = true;
+        drawer.style.transition = 'none';
+      }, { passive: true });
+      drawer.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const x = e.touches[0].clientX - sx;
+        const y = e.touches[0].clientY - sy;
+        if (dx === 0 && Math.abs(y) > Math.abs(x)) return;
+        dx = Math.max(0, x);
+        drawer.style.transform = `translateX(${dx}px)`;
+      }, { passive: true });
+      drawer.addEventListener('touchend', () => {
+        dragging = false;
+        drawer.style.transition = '';
+        drawer.style.transform = '';
+        if (dx > 90) closeCaseStudy();
+        dx = 0;
+      });
+    })();
+
     // =========================================================
-    // 8. COMMAND PALETTE (CTRL+K / CMD+K) & CLIPBOARD TOAST
+    // 10. COMMAND PALETTE (CTRL+K / CMD+K), FAB & CLIPBOARD TOAST
     // =========================================================
-    const cmdModal = document.getElementById('cmd-modal');
-    const cmdTrigger = document.getElementById('cmd-trigger');
-    const cmdInput = document.getElementById('cmd-input');
+    const cmdModal = $('#cmd-modal');
+    const cmdInput = $('#cmd-input');
+    const cmdList = $('#cmd-list');
 
     function toggleCmdModal(force) {
-      const show = typeof force === 'boolean' ? force : cmdModal.classList.contains('hidden');
+      const show = typeof force === 'boolean' ? force : !cmdModal.classList.contains('open');
+      cmdModal.classList.toggle('open', show);
       if (show) {
-        cmdModal.classList.remove('hidden');
-        cmdModal.classList.add('flex');
         cmdInput.value = '';
-        cmdInput.focus();
+        $$('button', cmdList).forEach((b) => { b.style.display = ''; });
+        setTimeout(() => cmdInput.focus(), 40);
       } else {
-        cmdModal.classList.add('hidden');
-        cmdModal.classList.remove('flex');
+        cmdInput.blur();
       }
     }
+    $('#cmd-trigger').addEventListener('click', () => toggleCmdModal(true));
 
-    cmdTrigger.addEventListener('click', () => toggleCmdModal(true));
+    cmdInput.addEventListener('input', () => {
+      const q = cmdInput.value.trim().toLowerCase();
+      $$('button', cmdList).forEach((b) => { b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+    });
+    cmdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const first = $$('button', cmdList).find((b) => b.style.display !== 'none');
+        if (first) first.click();
+      }
+    });
+
+    const fabPanel = $('#fab-panel');
+    $('#fab-btn').addEventListener('click', () => fabPanel.classList.toggle('open'));
+    document.addEventListener('click', (e) => {
+      if (!$('#fab').contains(e.target)) fabPanel.classList.remove('open');
+    });
 
     window.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1322,6 +1705,8 @@
       if (e.key === 'Escape') {
         toggleCmdModal(false);
         closeCaseStudy();
+        fabPanel.classList.remove('open');
+        setMenu(false);
       }
     });
 
@@ -1329,25 +1714,35 @@
       toggleCmdModal(false);
       if (action === 'copy-email') return copyText('ahmadshahbaz4819@gmail.com', 'Email');
       if (action === 'copy-phone') return copyText('03362564463', 'Phone');
-      if (action === 'theme') return applyTheme(!htmlEl.classList.contains('dark'));
+      if (action === 'theme') return toggleTheme();
       const target = document.getElementById(action);
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function copyText(value, label) {
-      const tempInput = document.createElement('input');
-      tempInput.value = value;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-
-      const toast = document.getElementById('toast');
-      toast.textContent = `${label} (${value}) copied to clipboard`;
+    let toastTimer;
+    function showToast(msg) {
+      const toast = $('#toast');
+      toast.textContent = msg;
       toast.classList.remove('translate-y-20', 'opacity-0');
-      setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2600);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
+    }
+    function copyText(value, label) {
+      const done = () => showToast(`${label} (${value}) copied to clipboard`);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(done).catch(() => fallbackCopy(value, done));
+      } else {
+        fallbackCopy(value, done);
+      }
+    }
+    function fallbackCopy(value, done) {
+      const tmp = document.createElement('input');
+      tmp.value = value;
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(tmp);
+      done();
     }
   </script>
 </body>
